@@ -59,7 +59,7 @@ test('preset transport uses tested channel/param1/param2 layout and distinct act
         const packet = ws.sent.at(-1);
         assert.equal(packet.readUInt32LE(44), 20);
         assert.deepEqual(
-            [0, 4, 8, 12].map((i) => packet.readUInt32LE(56 + i)),
+            [0, 4, 8, 12].map(i => packet.readUInt32LE(56 + i)),
             [2, cmd, 1, slot],
         );
         ws.emit(iot(19, api(21, 2)));
@@ -116,7 +116,7 @@ test('presets endpoint requires control permission, explicit destructive confirm
             preset: async (cam, ...args) => calls.push([cam.id, ...args]),
         }),
     );
-    await new Promise((r) => s.listen(0, '127.0.0.1', r));
+    await new Promise(r => s.listen(0, '127.0.0.1', r));
     const base = `http://127.0.0.1:${s.address().port}/k/`;
     const url = base + 'control/camera/3/presets';
     const post = (body, headers = {}) => ({

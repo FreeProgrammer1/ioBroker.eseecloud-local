@@ -4,12 +4,12 @@ const { test } = require('node:test'),
     http = require('node:http');
 const { sendPtz, PtzController } = require('../lib/ptz');
 const { makeHttp, playerPage } = require('../lib/http');
-const start = async (handler) => {
+const start = async handler => {
     const s = http.createServer(handler);
-    await new Promise((r) => s.listen(0, '127.0.0.1', r));
+    await new Promise(r => s.listen(0, '127.0.0.1', r));
     return s;
 };
-const close = (s) => {
+const close = s => {
     s.closeAllConnections();
     s.close();
 };

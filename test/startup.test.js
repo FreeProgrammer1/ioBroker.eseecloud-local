@@ -12,9 +12,9 @@ function loadAdapter() {
             this.states = new Map();
             this.logs = [];
             this.log = {
-                info: (m) => this.logs.push(['info', m]),
-                warn: (m) => this.logs.push(['warn', m]),
-                error: (m) => this.logs.push(['error', m]),
+                info: m => this.logs.push(['info', m]),
+                warn: m => this.logs.push(['warn', m]),
+                error: m => this.logs.push(['error', m]),
             };
         }
         async setStateAsync(id, v) {
@@ -46,7 +46,7 @@ test('missing NVR address: clear warning, no server, no crash, clean unload', as
     assert.equal(a.server, undefined);
     assert.equal(a.states.get('info.connection'), false);
     assert.ok(a.logs.some(([level, m]) => level === 'warn' && /NVR-Adresse/.test(m)));
-    await new Promise((resolve) => a.emit('unload', resolve));
+    await new Promise(resolve => a.emit('unload', resolve));
     assert.equal(a.stopping, true);
 });
 

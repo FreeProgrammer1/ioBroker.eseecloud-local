@@ -46,7 +46,7 @@ test('KP2P handshake, auth, stream request, fragment reconstruction', () => {
         meta = [];
     const kp = new KP2P(
         { host: '127.0.0.1', port: 10000, user: 'admin', password: 'test', channel: 2, stream: 0 },
-        { frame: (b) => frames.push(b), meta: (m) => meta.push(m), error: (m) => assert.fail(m) },
+        { frame: b => frames.push(b), meta: m => meta.push(m), error: m => assert.fail(m) },
         WS,
     );
     kp.start();
@@ -75,7 +75,7 @@ test('KP2P handshake, auth, stream request, fragment reconstruction', () => {
 });
 test('JPEG parser handles fragmented and concatenated images', () => {
     const out = [];
-    const p = new JpegParser((b) => out.push(b));
+    const p = new JpegParser(b => out.push(b));
     p.push(Buffer.from([0, 255]));
     p.push(Buffer.from([216, 7, 255]));
     p.push(Buffer.from([217, 255, 216, 8, 255, 217]));
@@ -91,11 +91,11 @@ test('HTTP auth, disabled channel, player, live/snapshot routing', async () => {
             cameras,
             acquire: (cam, q) => {
                 calls.push(q);
-                return { stream: (r) => r.end('stream'), snapshot: (r) => r.end('snapshot') };
+                return { stream: r => r.end('stream'), snapshot: r => r.end('snapshot') };
             },
         }),
     );
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
     const base = `http://127.0.0.1:${server.address().port}/k/`;
     try {
         assert.equal((await fetch(base + 'wrong/camera/3/player')).status, 403);

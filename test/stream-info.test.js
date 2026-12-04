@@ -134,7 +134,7 @@ test('adapter refresh reads metadata by GET; does not activate PTZ; preserves cu
             ]),
         );
     });
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
     try {
         a.config = {
             host: '127.0.0.1',

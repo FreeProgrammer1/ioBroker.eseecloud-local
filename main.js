@@ -89,9 +89,9 @@ function guessHost(nvr) {
     const first = nvr.split('.').slice(0, 3).join('.');
     const ips = Object.values(os.networkInterfaces())
         .flat()
-        .filter((a) => a && a.family === 'IPv4' && !a.internal)
-        .map((a) => a.address);
-    return ips.find((ip) => ip.startsWith(first + '.')) || ips[0] || '127.0.0.1';
+        .filter(a => a && a.family === 'IPv4' && !a.internal)
+        .map(a => a.address);
+    return ips.find(ip => ip.startsWith(`${first}.`)) || ips[0] || '127.0.0.1';
 }
 class EseecloudLocal extends utils.Adapter {
     constructor(options = {}) {
@@ -104,22 +104,22 @@ class EseecloudLocal extends utils.Adapter {
         this.presetAbort = new AbortController();
         this.presetBusy = false;
         this.on('ready', () =>
-            this.ready().catch(async (e) => {
+            this.ready().catch(async e => {
                 this.log.error(`Start fehlgeschlagen: ${e.message}`);
                 // Stay idle without a restart loop; the user has to fix the configuration first.
                 await this.shutdown().catch(() => {});
                 await this.setStateAsync('info.connection', false, true).catch(() => {});
             }),
         );
-        this.on('stateChange', (id, state) => this.onState(id, state).catch((e) => this.log.warn(e.message)));
-        this.on('message', (obj) => {
+        this.on('stateChange', (id, state) => this.onState(id, state).catch(e => this.log.warn(e.message)));
+        this.on('message', obj => {
             if (obj?.command === 'cameraSummary' && obj.callback) {
                 this.sendTo(obj.from, obj.command, summary(this.cameras), obj.callback);
             }
         });
-        this.on('unload', (cb) => {
+        this.on('unload', cb => {
             this.shutdown()
-                .catch((e) => this.log.warn(`Beenden: ${e.message}`))
+                .catch(e => this.log.warn(`Beenden: ${e.message}`))
                 .finally(() => cb());
         });
     }
@@ -212,7 +212,7 @@ class EseecloudLocal extends utils.Adapter {
         const table = Array.isArray(c.cameras) ? c.cameras : [];
         await this.ensureObject('camera', { type: 'channel', common: { name: 'Kameras' }, native: {} });
         for (let i = 1; i <= 10; i++) {
-            const row = table.find((x) => Number(x.channel) === i) || {};
+            const row = table.find(x => Number(x.channel) === i) || {};
             const cam = {
                 id: i,
                 activationMode: activationMode(row),
@@ -289,7 +289,7 @@ class EseecloudLocal extends utils.Adapter {
         this.subscribeStates('camera.*.quality');
         this.subscribeStates('camera.*.ptz.*');
         // Explicit creation also covers upgrades of an existing instance.
-        for (const obj of require('./io-package.json').instanceObjects.filter((x) => x._id.startsWith('info.'))) {
+        for (const obj of require('./io-package.json').instanceObjects.filter(x => x._id.startsWith('info.'))) {
             const { _id, ...definition } = obj;
             await this.ensureObject(_id, definition);
         }
@@ -305,7 +305,7 @@ class EseecloudLocal extends utils.Adapter {
             configuredCount: 0,
             onlineCount: 0,
         })) {
-            await this.setStateAsync('info.' + id, v, true);
+            await this.setStateAsync(`info.${id}`, v, true);
         }
         this.server = http.createServer(
             makeHttp({
@@ -317,7 +317,7 @@ class EseecloudLocal extends utils.Adapter {
                 preset: (cam, action, slot, name) => this.doPreset(cam, action, slot, name),
             }),
         );
-        this.server.on('error', (e) => {
+        this.server.on('error', e => {
             this.log.error(`HTTP-Server: ${e.message}`);
             this.shutdown();
         });
@@ -332,7 +332,7 @@ class EseecloudLocal extends utils.Adapter {
             });
         });
         this.log.info(
-            `Lokaler Kamera-Webserver auf Port ${this.webPort}; ${[...this.cameras.values()].filter((x) => x.enabled).length} Kameras aktiv. URLs unter camera.*.playerUrl.`,
+            `Lokaler Kamera-Webserver auf Port ${this.webPort}; ${[...this.cameras.values()].filter(x => x.enabled).length} Kameras aktiv. URLs unter camera.*.playerUrl.`,
         );
         this.probe();
         this.probeTimer = setInterval(() => this.probe(), 30000);
@@ -343,9 +343,9 @@ class EseecloudLocal extends utils.Adapter {
             this.inventoryTimer = setInterval(
                 () => {
                     if (!this.scanning && !this.stopping) {
-                        this.refreshInventory(false).catch((e) => {
+                        this.refreshInventory(false).catch(e => {
                             if (!this.stopping) {
-                                this.log.warn('HTTP-Status: ' + e.message);
+                                this.log.warn(`HTTP-Status: ${e.message}`);
                             }
                         });
                     }
@@ -358,9 +358,9 @@ class EseecloudLocal extends utils.Adapter {
         const base = `http://${this.publicHost}:${this.webPort}/k/${this.key}/camera/${cam.id}`;
         return cam.enabled
             ? {
-                  streamUrl: base + '/live.mjpeg',
-                  snapshotUrl: base + '/snapshot.jpg',
-                  playerUrl: base + '/player',
+                  streamUrl: `${base}/live.mjpeg`,
+                  snapshotUrl: `${base}/snapshot.jpg`,
+                  playerUrl: `${base}/player`,
                   ptzPlayerUrl: cam.ptzAllowed
                       ? `http://${this.publicHost}:${this.webPort}/k/${this.controlKey}/camera/${cam.id}/player`
                       : '',
@@ -382,20 +382,20 @@ class EseecloudLocal extends utils.Adapter {
         if (this.stopping) {
             return;
         }
-        const ss = [...this.sessions.values()].filter((s) => s.cam === cam);
+        const ss = [...this.sessions.values()].filter(s => s.cam === cam);
         const display =
-            ss.find((s) => s.quality === cam.quality && s.status.online) ||
-            ss.find((s) => s.status.online) ||
-            ss.find((s) => s.quality === cam.quality) ||
+            ss.find(s => s.quality === cam.quality && s.status.online) ||
+            ss.find(s => s.status.online) ||
+            ss.find(s => s.quality === cam.quality) ||
             ss[0];
         const st = display?.status || {};
         this.update(cam, {
-            active: ss.some((s) => s.status.active),
+            active: ss.some(s => s.status.active),
             online: onlineState(
                 cam,
-                ss.some((s) => s.status.online),
+                ss.some(s => s.status.online),
             ),
-            streamOnline: ss.some((s) => s.status.online),
+            streamOnline: ss.some(s => s.status.online),
             clients: ss.reduce((n, s) => n + (s.status.clients || 0), 0),
             ...(display
                 ? {
@@ -406,7 +406,7 @@ class EseecloudLocal extends utils.Adapter {
                       lastError: st.lastError || '',
                   }
                 : {}),
-        }).catch((e) => this.log.warn(e.message));
+        }).catch(e => this.log.warn(e.message));
     }
     acquire(cam, q) {
         if (this.stopping) {
@@ -417,7 +417,7 @@ class EseecloudLocal extends utils.Adapter {
             return this.sessions.get(id).video;
         }
         if (this.sessions.size + this.scanReserved >= this.max) {
-            const idle = [...this.sessions.values()].find((s) => !s.video.count());
+            const idle = [...this.sessions.values()].find(s => !s.video.count());
             if (idle) {
                 idle.video.stop();
             }
@@ -439,7 +439,7 @@ class EseecloudLocal extends utils.Adapter {
             ffmpeg: this.ffmpeg,
             outputFps: this.outputFps,
             idleSeconds: this.idleSeconds,
-            onState: (values) => {
+            onState: values => {
                 Object.assign(session.status, values);
                 this.aggregate(cam);
             },
@@ -447,7 +447,7 @@ class EseecloudLocal extends utils.Adapter {
                 this.sessions.delete(id);
                 this.aggregate(cam);
             },
-            log: (msg) => this.log.warn(`Kamera ${cam.id}: ${msg}`),
+            log: msg => this.log.warn(`Kamera ${cam.id}: ${msg}`),
         });
         session.video = video;
         this.sessions.set(id, session);
@@ -680,7 +680,7 @@ class EseecloudLocal extends utils.Adapter {
         if (this.scanning || this.stopping) {
             return;
         }
-        this.runScan().catch((e) => {
+        this.runScan().catch(e => {
             if (!this.stopping) {
                 this.log.warn(`Kanalsuche: ${e.message}`);
             }
@@ -729,14 +729,14 @@ class EseecloudLocal extends utils.Adapter {
                 details = normalizeStream(results[0].value);
             }
         } catch (e) {
-            this.log.warn('NVR Stream-Konfiguration: ' + e.message);
+            this.log.warn(`NVR Stream-Konfiguration: ${e.message}`);
         }
         try {
             if (results[1].status === 'fulfilled') {
                 encoded = normalizeEncode(results[1].value);
             }
         } catch (e) {
-            this.log.warn('NVR Encoder-Konfiguration: ' + e.message);
+            this.log.warn(`NVR Encoder-Konfiguration: ${e.message}`);
         }
         for (const cam of this.cameras.values()) {
             if (this.stopping) {
@@ -796,7 +796,7 @@ class EseecloudLocal extends utils.Adapter {
                 rows = normalizeInventory(rawInventory);
             } catch (e) {
                 if (!this.stopping && isScan) {
-                    this.log.warn('HTTP-Kameraliste nicht verfügbar; verwende Streamsuche: ' + e.message);
+                    this.log.warn(`HTTP-Kameraliste nicht verfügbar; verwende Streamsuche: ${e.message}`);
                 }
             }
             if (this.stopping) {
@@ -807,7 +807,7 @@ class EseecloudLocal extends utils.Adapter {
                 stats = normalizeStatus(rawStatus);
             } catch (e) {
                 if (!this.stopping && isScan) {
-                    this.log.warn('HTTP-Kamerastatus nicht verfügbar: ' + e.message);
+                    this.log.warn(`HTTP-Kamerastatus nicht verfügbar: ${e.message}`);
                 }
             }
             if (this.stopping) {
@@ -930,7 +930,7 @@ class EseecloudLocal extends utils.Adapter {
                 // Give existing viewers priority. An active stream is already sufficient evidence.
                 let result;
                 while (!this.stopping) {
-                    const existing = [...this.sessions.values()].find((s) => s.cam === cam && s.status.online);
+                    const existing = [...this.sessions.values()].find(s => s.cam === cam && s.status.online);
                     if (existing) {
                         result = { kind: 'found', quality: existing.quality, meta: existing.status };
                         break;
@@ -939,7 +939,7 @@ class EseecloudLocal extends utils.Adapter {
                         break;
                     }
                     // Release an idle decoder rather than interrupt a viewer.
-                    const idle = [...this.sessions.values()].find((s) => !s.video.count());
+                    const idle = [...this.sessions.values()].find(s => !s.video.count());
                     if (idle) {
                         idle.video.stop();
                         continue;
@@ -994,7 +994,7 @@ class EseecloudLocal extends utils.Adapter {
                     await this.setStateAsync(`camera.${cam.id}.ptz.allowed`, cam.ptzAllowed, true);
                     await this.setStateAsync(`camera.${cam.id}.ptz.presetsAvailable`, cam.ptzAllowed, true);
                     const m = result.meta || {};
-                    const idle = ![...this.sessions.values()].some((s) => s.cam === cam);
+                    const idle = ![...this.sessions.values()].some(s => s.cam === cam);
                     await this.update(cam, {
                         detected: true,
                         scanStatus: 'found',
@@ -1064,7 +1064,7 @@ class EseecloudLocal extends utils.Adapter {
         const s = net.createConnection({ host: this.config.host, port: this.port });
         this.probeSocket = s;
         let done = false;
-        const finish = (ok) => {
+        const finish = ok => {
             if (done) {
                 return;
             }
@@ -1100,7 +1100,7 @@ class EseecloudLocal extends utils.Adapter {
     }
 }
 if (require.main !== module) {
-    module.exports = (options) => new EseecloudLocal(options);
+    module.exports = options => new EseecloudLocal(options);
 } else {
     new EseecloudLocal();
 }

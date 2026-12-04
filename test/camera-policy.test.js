@@ -136,7 +136,7 @@ test('adapter HTTP inventory refresh updates real states, PTZ URLs and actual ad
             ),
         );
     });
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
     try {
         a.config = { ...cfg, host: '127.0.0.1', nvrHttpPort: server.address().port };
         a.publicHost = '127.0.0.1';
@@ -179,7 +179,7 @@ test('adapter HTTP inventory refresh updates real states, PTZ URLs and actual ad
         await a.refreshInventory(false);
         assert.equal(a.states['camera.4.enabled'], false);
         assert.equal(a.states['camera.4.online'], false);
-        assert.ok(requests.every((x) => x === 'GET'));
+        assert.ok(requests.every(x => x === 'GET'));
     } finally {
         server.closeAllConnections();
         server.close();

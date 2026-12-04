@@ -16,7 +16,7 @@ const fixture = Array.from({ length: 10 }, (_, ID) => ({
 test('NVR inventory maps zero-based channels, retains offline cameras and excludes credentials', () => {
     const r = normalizeInventory(fixture);
     assert.equal(r.size, 10);
-    assert.equal([...r.values()].filter((x) => x.configured).length, 8);
+    assert.equal([...r.values()].filter(x => x.configured).length, 8);
     assert.equal(r.get(6).protocol, 'ONVIF');
     assert.equal(r.get(9).configured, false);
     assert.equal(r.get(1).ptzCapability, 'unknown');
@@ -62,7 +62,7 @@ test('HTTP inventory is read only with basic auth and rejects non-JSON, redirect
         }
         res.end(mode === 'ok' ? JSON.stringify(fixture) : '<html>');
     });
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
     const cfg = { host: '127.0.0.1', httpPort: server.address().port, user: 'admin', password: 'test' };
     try {
         assert.equal((await readJson(cfg, 'inventory')).length, 10);
@@ -72,6 +72,6 @@ test('HTTP inventory is read only with basic auth and rejects non-JSON, redirect
         await assert.rejects(readJson(cfg, 'inventory'), /302/);
         assert.throws(() => readJson(cfg, 'ptz'));
     } finally {
-        await new Promise((r) => server.close(r));
+        await new Promise(r => server.close(r));
     }
 });
