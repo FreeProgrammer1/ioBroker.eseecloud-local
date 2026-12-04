@@ -1,0 +1,371 @@
+{
+    "i18n": true,
+    "type": "panel",
+    "items": {
+        "_hConn": {
+            "type": "header",
+            "text": "NVR connection",
+            "size": 4,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "host": {
+            "type": "text",
+            "label": "NVR IP / hostname",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "port": {
+            "type": "number",
+            "label": "KP2P port",
+            "min": 1,
+            "max": 65535,
+            "xs": 12,
+            "sm": 12,
+            "md": 3,
+            "lg": 2,
+            "xl": 2
+        },
+        "nvrHttpPort": {
+            "type": "number",
+            "label": "NVR HTTP port",
+            "min": 1,
+            "max": 65535,
+            "xs": 12,
+            "sm": 12,
+            "md": 3,
+            "lg": 2,
+            "xl": 2
+        },
+        "user": {
+            "type": "text",
+            "label": "NVR user",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "password": {
+            "type": "password",
+            "label": "NVR password",
+            "repeat": false,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "_secHint": {
+            "type": "staticText",
+            "text": "Prefer an NVR user with view-only rights. Camera ports must not be reachable from the internet.",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_hWeb": {
+            "type": "header",
+            "text": "Local web server",
+            "size": 4,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "bind": {
+            "type": "text",
+            "label": "HTTP bind address",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "webPort": {
+            "type": "port",
+            "label": "HTTP port",
+            "min": 1024,
+            "max": 65535,
+            "xs": 12,
+            "sm": 12,
+            "md": 3,
+            "lg": 2,
+            "xl": 2
+        },
+        "publicHost": {
+            "type": "text",
+            "label": "ioBroker IP for image URLs (empty = automatic)",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "accessKey": {
+            "type": "password",
+            "label": "Stream access key (optional, empty = generated automatically)",
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "maxSessions": {
+            "type": "number",
+            "label": "Max. simultaneous NVR streams",
+            "min": 1,
+            "max": 10,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 4,
+            "lg": 3,
+            "xl": 3
+        },
+        "outputFps": {
+            "type": "number",
+            "label": "MJPEG frames per second",
+            "min": 1,
+            "max": 15,
+            "xs": 12,
+            "sm": 12,
+            "md": 4,
+            "lg": 3,
+            "xl": 3
+        },
+        "idleSeconds": {
+            "type": "number",
+            "label": "Idle time until stream stops (s)",
+            "min": 5,
+            "max": 120,
+            "xs": 12,
+            "sm": 12,
+            "md": 4,
+            "lg": 3,
+            "xl": 3
+        },
+        "_hScan": {
+            "type": "header",
+            "text": "Camera search and NVR status",
+            "size": 4,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "autoScan": {
+            "type": "checkbox",
+            "label": "Search cameras on adapter start",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "autoActivate": {
+            "type": "checkbox",
+            "label": "Activate found cameras automatically",
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "scanChannels": {
+            "type": "number",
+            "label": "Channels to check (1–10)",
+            "min": 1,
+            "max": 10,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "scanTimeout": {
+            "type": "number",
+            "label": "Timeout per quality (seconds)",
+            "min": 5,
+            "max": 30,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "useInventory": {
+            "type": "checkbox",
+            "label": "Use HTTP camera list and NVR status",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "inventoryInterval": {
+            "type": "number",
+            "label": "Status query interval (seconds)",
+            "min": 10,
+            "max": 600,
+            "hidden": "!data.useInventory",
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4
+        },
+        "_hCams": {
+            "type": "header",
+            "text": "Cameras",
+            "size": 4,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_cameraSummary": {
+            "type": "textSendTo",
+            "command": "cameraSummary",
+            "container": "html",
+            "label": "Current state of the running instance",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "_cameraHint": {
+            "type": "staticText",
+            "text": "The table contains the manual defaults; the current state is shown above (reopen the settings to refresh). Automatic PTZ only with a capability confirmed by the NVR, diagnostics in info.ptzDiscovery. Default names are replaced by NVR titles, custom names are kept.",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "cameras": {
+            "type": "table",
+            "label": "Camera settings",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12,
+            "items": [
+                {
+                    "type": "number",
+                    "attr": "channel",
+                    "title": "Channel",
+                    "width": "12%",
+                    "min": 1,
+                    "max": 10
+                },
+                {
+                    "type": "select",
+                    "attr": "activationMode",
+                    "title": "Activation",
+                    "width": "20%",
+                    "default": "auto",
+                    "options": [
+                        {
+                            "label": "Automatic",
+                            "value": "auto"
+                        },
+                        {
+                            "label": "On (manual)",
+                            "value": "on"
+                        },
+                        {
+                            "label": "Off",
+                            "value": "off"
+                        }
+                    ]
+                },
+                {
+                    "type": "text",
+                    "attr": "name",
+                    "title": "Name",
+                    "width": "30%"
+                },
+                {
+                    "type": "select",
+                    "attr": "quality",
+                    "title": "Quality",
+                    "width": "14%",
+                    "default": "sd",
+                    "options": [
+                        {
+                            "label": "SD",
+                            "value": "sd"
+                        },
+                        {
+                            "label": "HD",
+                            "value": "hd"
+                        }
+                    ]
+                },
+                {
+                    "type": "select",
+                    "attr": "ptzPolicy",
+                    "title": "PTZ mode",
+                    "width": "24%",
+                    "default": "auto",
+                    "options": [
+                        {
+                            "label": "Automatic",
+                            "value": "auto"
+                        },
+                        {
+                            "label": "Off",
+                            "value": "off"
+                        },
+                        {
+                            "label": "Enable manually",
+                            "value": "manual"
+                        },
+                        {
+                            "label": "Confirmed",
+                            "value": "confirmed"
+                        }
+                    ]
+                }
+            ]
+        },
+        "ptzEnabled": {
+            "type": "checkbox",
+            "label": "Allow PTZ (only confirmed or explicitly manual)",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        }
+    }
+}

@@ -1,0 +1,389 @@
+{
+    "common": {
+        "name": "eseecloud-local",
+        "version": "0.2.0",
+        "news": {
+            "0.2.0": {
+                "en": "Prepared for the ioBroker repository: readable code, translations, corrected object roles, clean start without configuration, automated tests",
+                "de": "Vorbereitung für das ioBroker-Repository: lesbarer Code, Übersetzungen, korrigierte Objektrollen, sauberer Start ohne Konfiguration, automatische Tests",
+                "ru": "Подготовка к репозиторию ioBroker: читаемый код, переводы, исправленные роли объектов, корректный запуск без настройки, автоматические тесты",
+                "pt": "Preparado para o repositório ioBroker: código legível, traduções, funções de objetos corrigidas, arranque limpo sem configuração, testes automáticos",
+                "nl": "Voorbereid voor de ioBroker-repository: leesbare code, vertalingen, gecorrigeerde objectrollen, schone start zonder configuratie, automatische tests",
+                "fr": "Préparé pour le dépôt ioBroker : code lisible, traductions, rôles d'objets corrigés, démarrage propre sans configuration, tests automatiques",
+                "it": "Preparato per il repository ioBroker: codice leggibile, traduzioni, ruoli degli oggetti corretti, avvio pulito senza configurazione, test automatici",
+                "es": "Preparado para el repositorio de ioBroker: código legible, traducciones, roles de objetos corregidos, inicio limpio sin configuración, pruebas automáticas",
+                "pl": "Przygotowanie do repozytorium ioBroker: czytelny kod, tłumaczenia, poprawione role obiektów, czysty start bez konfiguracji, testy automatyczne",
+                "uk": "Підготовка до репозиторію ioBroker: читабельний код, переклади, виправлені ролі об'єктів, коректний запуск без налаштування, автоматичні тести",
+                "zh-cn": "为 ioBroker 仓库做准备：可读代码、翻译、修正对象角色、无配置时正常启动、自动化测试"
+            },
+            "0.1.6": {
+                "en": "Local KP2P presets with names, recall, save and experimental delete",
+                "de": "Lokale Positionsverwaltung über KP2P mit Namen, Anfahren, Speichern und experimentellem Löschen",
+                "ru": "Локальные пресеты через KP2P: имена, вызов, сохранение и экспериментальное удаление",
+                "pt": "Predefinições locais via KP2P com nomes, chamada, gravação e eliminação experimental",
+                "nl": "Lokale KP2P-presets met namen, oproepen, opslaan en experimenteel verwijderen",
+                "fr": "Préréglages locaux via KP2P avec noms, rappel, enregistrement et suppression expérimentale",
+                "it": "Preset locali via KP2P con nomi, richiamo, salvataggio ed eliminazione sperimentale",
+                "es": "Presets locales mediante KP2P con nombres, recuperación, guardado y borrado experimental",
+                "pl": "Lokalne presety przez KP2P z nazwami, przywoływaniem, zapisem i eksperymentalnym usuwaniem",
+                "uk": "Локальні пресети через KP2P: імена, виклик, збереження та експериментальне видалення",
+                "zh-cn": "通过 KP2P 的本地预置位：命名、调用、保存及实验性删除"
+            },
+            "0.1.5": {
+                "en": "NVR camera titles, HD/SD encoder parameters and read-only preset configuration",
+                "de": "NVR-Kameranamen, HD/SD-Encoderparameter und lesende PTZ-Positionskonfiguration",
+                "ru": "Названия камер из NVR, параметры кодера HD/SD и чтение конфигурации пресетов",
+                "pt": "Títulos das câmaras do NVR, parâmetros do codificador HD/SD e configuração de predefinições só de leitura",
+                "nl": "NVR-cameratitels, HD/SD-encoderparameters en alleen-lezen presetconfiguratie",
+                "fr": "Titres des caméras du NVR, paramètres d'encodeur HD/SD et configuration des préréglages en lecture seule",
+                "it": "Titoli telecamere NVR, parametri encoder HD/SD e configurazione preset in sola lettura",
+                "es": "Títulos de cámaras del NVR, parámetros del codificador HD/SD y configuración de presets de solo lectura",
+                "pl": "Nazwy kamer z NVR, parametry kodera HD/SD i konfiguracja presetów tylko do odczytu",
+                "uk": "Назви камер з NVR, параметри кодера HD/SD і конфігурація пресетів лише для читання",
+                "zh-cn": "NVR 摄像头标题、HD/SD 编码参数及只读预置位配置"
+            }
+        },
+        "titleLang": {
+            "en": "EseeCloud Local",
+            "de": "EseeCloud Local",
+            "ru": "EseeCloud Local",
+            "pt": "EseeCloud Local",
+            "nl": "EseeCloud Local",
+            "fr": "EseeCloud Local",
+            "it": "EseeCloud Local",
+            "es": "EseeCloud Local",
+            "pl": "EseeCloud Local",
+            "uk": "EseeCloud Local",
+            "zh-cn": "EseeCloud Local"
+        },
+        "desc": {
+            "en": "Local KP2P camera streams from EseeCloud NVRs without cloud",
+            "de": "Lokale KP2P-Kamerastreams von EseeCloud-NVRs ohne Cloud",
+            "ru": "Локальные потоки камер KP2P с NVR EseeCloud без облака",
+            "pt": "Streams locais de câmaras KP2P de NVRs EseeCloud sem nuvem",
+            "nl": "Lokale KP2P-camerastreams van EseeCloud-NVR's zonder cloud",
+            "fr": "Flux de caméras KP2P locaux depuis les NVR EseeCloud sans cloud",
+            "it": "Stream locali di telecamere KP2P dai NVR EseeCloud senza cloud",
+            "es": "Streams locales de cámaras KP2P de NVR EseeCloud sin nube",
+            "pl": "Lokalne strumienie kamer KP2P z rejestratorów EseeCloud bez chmury",
+            "uk": "Локальні потоки камер KP2P з NVR EseeCloud без хмари",
+            "zh-cn": "无需云端的 EseeCloud NVR 本地 KP2P 摄像头流"
+        },
+        "authors": [
+            "FreeProgrammer1 <freeprogrammer1@mail.de>"
+        ],
+        "keywords": [
+            "camera",
+            "nvr",
+            "kp2p",
+            "eseecloud",
+            "mjpeg",
+            "ptz",
+            "local"
+        ],
+        "licenseInformation": {
+            "type": "free",
+            "license": "MIT"
+        },
+        "platform": "Javascript/Node.js",
+        "icon": "eseecloud-local.svg",
+        "enabled": true,
+        "extIcon": "https://raw.githubusercontent.com/FreeProgrammer1/ioBroker.eseecloud-local/main/admin/eseecloud-local.svg",
+        "readme": "https://github.com/FreeProgrammer1/ioBroker.eseecloud-local/blob/main/README.md",
+        "loglevel": "info",
+        "tier": 3,
+        "mode": "daemon",
+        "type": "multimedia",
+        "compact": false,
+        "connectionType": "local",
+        "dataSource": "poll",
+        "messagebox": true,
+        "adminUI": {
+            "config": "json"
+        },
+        "dependencies": [
+            {
+                "js-controller": ">=6.0.11"
+            }
+        ],
+        "globalDependencies": [
+            {
+                "admin": ">=7.6.17"
+            }
+        ]
+    },
+    "native": {
+        "host": "",
+        "port": 10000,
+        "user": "admin",
+        "password": "",
+        "bind": "0.0.0.0",
+        "webPort": 8095,
+        "publicHost": "",
+        "accessKey": "",
+        "maxSessions": 2,
+        "outputFps": 5,
+        "idleSeconds": 15,
+        "cameras": [
+            {
+                "channel": 1,
+                "name": "Kamera 1",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 2,
+                "name": "Kamera 2",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 3,
+                "name": "Kamera 3",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 4,
+                "name": "Kamera 4",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 5,
+                "name": "Kamera 5",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 6,
+                "name": "Kamera 6",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 7,
+                "name": "Kamera 7",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 8,
+                "name": "Kamera 8",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 9,
+                "name": "Kamera 9",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            },
+            {
+                "channel": 10,
+                "name": "Kamera 10",
+                "quality": "sd",
+                "activationMode": "auto",
+                "ptzPolicy": "auto"
+            }
+        ],
+        "autoScan": true,
+        "autoActivate": true,
+        "scanChannels": 10,
+        "scanTimeout": 10,
+        "nvrHttpPort": 80,
+        "inventoryInterval": 30,
+        "useInventory": true,
+        "ptzEnabled": true
+    },
+    "encryptedNative": [
+        "password",
+        "accessKey"
+    ],
+    "protectedNative": [
+        "password",
+        "accessKey"
+    ],
+    "instanceObjects": [
+        {
+            "_id": "info",
+            "type": "channel",
+            "common": {
+                "name": {
+                    "en": "Information",
+                    "de": "Informationen"
+                }
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.connection",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "NVR TCP reachable",
+                    "de": "NVR TCP erreichbar"
+                },
+                "type": "boolean",
+                "role": "indicator.connected",
+                "read": true,
+                "write": false,
+                "def": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.scan",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "Start channel search",
+                    "de": "Kanalsuche starten"
+                },
+                "type": "boolean",
+                "role": "button",
+                "read": false,
+                "write": true,
+                "def": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.scanning",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "Channel search running",
+                    "de": "Kanalsuche läuft"
+                },
+                "type": "boolean",
+                "role": "indicator",
+                "read": true,
+                "write": false,
+                "def": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.scanProgress",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "Channel search progress",
+                    "de": "Fortschritt Kanalsuche"
+                },
+                "type": "string",
+                "role": "text",
+                "read": true,
+                "write": false,
+                "def": ""
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.detectedCount",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "Confirmed camera channels",
+                    "de": "Bestätigte Kamerakanäle"
+                },
+                "type": "number",
+                "role": "value",
+                "read": true,
+                "write": false,
+                "def": 0
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.inventoryAvailable",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "HTTP camera list available",
+                    "de": "HTTP-Kameraliste verfügbar"
+                },
+                "type": "boolean",
+                "role": "indicator",
+                "read": true,
+                "write": false,
+                "def": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.statusAvailable",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "HTTP status available",
+                    "de": "HTTP-Status verfügbar"
+                },
+                "type": "boolean",
+                "role": "indicator",
+                "read": true,
+                "write": false,
+                "def": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.configuredCount",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "Configured cameras",
+                    "de": "Konfigurierte Kameras"
+                },
+                "type": "number",
+                "role": "value",
+                "read": true,
+                "write": false,
+                "def": 0
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.onlineCount",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "Online according to NVR",
+                    "de": "Laut NVR online"
+                },
+                "type": "number",
+                "role": "value",
+                "read": true,
+                "write": false,
+                "def": 0
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.ptzDiscovery",
+            "type": "state",
+            "common": {
+                "name": {
+                    "en": "PTZ / preset: read-only NVR diagnostics",
+                    "de": "PTZ / Preset: lesende NVR-Diagnose"
+                },
+                "type": "string",
+                "role": "json",
+                "read": true,
+                "write": false,
+                "def": ""
+            },
+            "native": {}
+        }
+    ]
+}
