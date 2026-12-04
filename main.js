@@ -128,7 +128,7 @@ class EseecloudLocal extends utils.Adapter {
      * A name changed by the user is kept.
      *
      * @param {string} id object id relative to the namespace
-     * @param {{type: string, common: Record<string, any>, native?: object}} obj object definition
+     * @param {{type: string, common: Record<string, unknown>, native?: object}} obj object definition
      */
     async ensureObject(id, obj) {
         const existing = await this.getObjectAsync(id);
