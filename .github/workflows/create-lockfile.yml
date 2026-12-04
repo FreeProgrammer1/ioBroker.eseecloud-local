@@ -1,12 +1,21 @@
 # Creates or updates package-lock.json without a local npm installation.
-# Start it manually: Actions > Create package-lock.json > Run workflow
+# Runs automatically when package.json changes on main, or manually:
+# Actions > Create package-lock.json > Run workflow
+# Afterwards it starts Test and Release automatically.
 name: Create package-lock.json
 
 on:
     workflow_dispatch: {}
+    # Runs automatically when package.json changes on main
+    push:
+        branches:
+            - main
+        paths:
+            - package.json
 
 permissions:
     contents: write
+    actions: write
 
 jobs:
     lockfile:
@@ -29,6 +38,11 @@ jobs:
                   if git diff --cached --quiet; then
                       echo "package-lock.json is unchanged"
                   else
-                      git commit -m "Add package-lock.json"
+                      git commit -m "Update package-lock.json"
                       git push
                   fi
+
+            - name: Start Test and Release with the new package-lock.json
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh workflow run test-and-release.yml --ref main

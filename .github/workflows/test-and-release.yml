@@ -4,6 +4,9 @@ on:
     push:
         branches:
             - '*'
+        # Changes of package.json are tested after the lock file update (see create-lockfile.yml)
+        paths-ignore:
+            - package.json
         tags:
             # normal versions
             - 'v[0-9]+.[0-9]+.[0-9]+'
