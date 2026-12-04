@@ -1,0 +1,34 @@
+# Creates or updates package-lock.json without a local npm installation.
+# Start it manually: Actions > Create package-lock.json > Run workflow
+name: Create package-lock.json
+
+on:
+    workflow_dispatch: {}
+
+permissions:
+    contents: write
+
+jobs:
+    lockfile:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '22.x'
+
+            - name: Resolve dependencies (no install scripts, no download of FFmpeg)
+              run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+            - name: Commit package-lock.json
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add package-lock.json
+                  if git diff --cached --quiet; then
+                      echo "package-lock.json is unchanged"
+                  else
+                      git commit -m "Add package-lock.json"
+                      git push
+                  fi

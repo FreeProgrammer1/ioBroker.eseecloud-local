@@ -10,6 +10,8 @@ on:
             # pre-releases
             - 'v[0-9]+.[0-9]+.[0-9]+-**'
     pull_request: {}
+    # Allows starting the tests manually under Actions > Test and Release > Run workflow
+    workflow_dispatch: {}
 
 # Cancel previous PR/branch runs when a new commit is pushed
 concurrency:
@@ -25,8 +27,6 @@ jobs:
             - uses: ioBroker/testing-action-check@v1
               with:
                   node-version: '22.x'
-                  # No package-lock.json in the repository yet
-                  install-command: 'npm install'
                   lint: true
 
     # Runs unit, package and integration tests on all supported OS and Node.js versions
@@ -43,7 +43,6 @@ jobs:
               with:
                   node-version: ${{ matrix.node-version }}
                   os: ${{ matrix.os }}
-                  install-command: 'npm install'
 
     # Publishes to npm and creates a GitHub release when a tag v*.*.* is pushed
     deploy:
@@ -60,6 +59,5 @@ jobs:
             - uses: ioBroker/testing-action-deploy@v1
               with:
                   node-version: '22.x'
-                  install-command: 'npm install'
                   npm-token: ${{ secrets.NPM_TOKEN }}
                   github-token: ${{ secrets.GITHUB_TOKEN }}

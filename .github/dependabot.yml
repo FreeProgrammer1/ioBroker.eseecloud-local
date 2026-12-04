@@ -8,6 +8,12 @@ updates:
           timezone: Europe/Berlin
       open-pull-requests-limit: 5
       versioning-strategy: increase
+      ignore:
+          # Major updates of the test tools are adopted manually after checking their changelog
+          - dependency-name: '@iobroker/testing'
+            update-types: ['version-update:semver-major']
+          - dependency-name: 'mocha'
+            update-types: ['version-update:semver-major']
 
     - package-ecosystem: github-actions
       directory: '/'
@@ -16,3 +22,7 @@ updates:
           time: '04:00'
           timezone: Europe/Berlin
       open-pull-requests-limit: 5
+      ignore:
+          # ioBroker test actions: major versions are adopted manually
+          - dependency-name: 'ioBroker/*'
+            update-types: ['version-update:semver-major']
