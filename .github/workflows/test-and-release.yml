@@ -4,25 +4,20 @@ on:
     push:
         branches:
             - '*'
-        # Changes of package.json are tested after the lock file update (see create-lockfile.yml)
         paths-ignore:
             - package.json
         tags:
-            # normal versions
             - 'v[0-9]+.[0-9]+.[0-9]+'
-            # pre-releases
             - 'v[0-9]+.[0-9]+.[0-9]+-**'
     pull_request: {}
-    # Allows starting the tests manually under Actions > Test and Release > Run workflow
     workflow_dispatch: {}
 
-# Cancel previous PR/branch runs when a new commit is pushed
 concurrency:
     group: ${{ github.ref }}
     cancel-in-progress: true
 
 jobs:
-    # Checks dependency versions, io-package.json and package.json, runs ESLint
+    # Quellcode und Konfiguration pruefen
     check-and-lint:
         if: contains(github.event.head_commit.message, '[skip ci]') == false
         runs-on: ubuntu-latest
@@ -32,7 +27,7 @@ jobs:
                   node-version: '22.x'
                   lint: true
 
-    # Runs unit, package and integration tests on all supported OS and Node.js versions
+    # Adapter auf allen Plattformen testen
     adapter-tests:
         if: contains(github.event.head_commit.message, '[skip ci]') == false
         needs: [check-and-lint]
@@ -47,20 +42,77 @@ jobs:
                   node-version: ${{ matrix.node-version }}
                   os: ${{ matrix.os }}
 
-    # Publishes to npm and creates a GitHub release when a tag v*.*.* is pushed
+    # TGZ erstellen - ohne npm-Veroeffentlichung
     deploy:
         needs: [check-and-lint, adapter-tests]
         if: |
             contains(github.event.head_commit.message, '[skip ci]') == false &&
-            github.event_name == 'push' &&
-            startsWith(github.ref, 'refs/tags/v')
+            (
+                github.event_name == 'workflow_dispatch' ||
+                (
+                    github.event_name == 'push' &&
+                    startsWith(github.ref, 'refs/tags/v')
+                )
+            )
         runs-on: ubuntu-latest
+
         permissions:
             contents: write
-            id-token: write
+
         steps:
-            - uses: ioBroker/testing-action-deploy@v1
+            - name: Checkout
+              uses: actions/checkout@v6
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v6
               with:
                   node-version: '22.x'
-                  npm-token: ${{ secrets.NPM_TOKEN }}
-                  github-token: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Install dependencies
+              run: |
+                  if [ -f package-lock.json ]; then
+                      npm ci
+                  else
+                      npm install
+                  fi
+
+            - name: Check release version
+              if: startsWith(github.ref, 'refs/tags/v')
+              run: |
+                  VERSION=$(node -p "require('./package.json').version")
+                  test "v$VERSION" = "$GITHUB_REF_NAME"
+
+            - name: Build adapter
+              run: npm run build --if-present
+
+            - name: Create TGZ
+              run: |
+                  mkdir -p "$RUNNER_TEMP/package"
+                  npm pack --pack-destination "$RUNNER_TEMP/package"
+
+            - name: Upload TGZ artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: ioBroker-Adapter
+                  path: ${{ runner.temp }}/package/*.tgz
+                  if-no-files-found: error
+
+            - name: Create GitHub Release
+              if: startsWith(github.ref, 'refs/tags/v')
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+                      gh release upload "$GITHUB_REF_NAME" \
+                          "$RUNNER_TEMP"/package/*.tgz --clobber
+                  else
+                      FLAGS=()
+                      if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+                          FLAGS+=(--prerelease)
+                      fi
+                      gh release create "$GITHUB_REF_NAME" \
+                          "$RUNNER_TEMP"/package/*.tgz \
+                          --verify-tag \
+                          --generate-notes \
+                          "${FLAGS[@]}"
+                  fi
