@@ -4,20 +4,25 @@ on:
     push:
         branches:
             - '*'
+        # Changes of package.json are tested after the lock file update (see create-lockfile.yml)
         paths-ignore:
             - package.json
         tags:
+            # normal versions
             - 'v[0-9]+.[0-9]+.[0-9]+'
+            # pre-releases
             - 'v[0-9]+.[0-9]+.[0-9]+-**'
     pull_request: {}
+    # Allows starting the tests manually under Actions > Test and Release > Run workflow
     workflow_dispatch: {}
 
+# Cancel previous PR/branch runs when a new commit is pushed
 concurrency:
     group: ${{ github.ref }}
     cancel-in-progress: true
 
 jobs:
-    # Quellcode und Konfiguration pruefen
+    # Checks dependency versions, io-package.json and package.json, runs ESLint
     check-and-lint:
         if: contains(github.event.head_commit.message, '[skip ci]') == false
         runs-on: ubuntu-latest
@@ -27,7 +32,7 @@ jobs:
                   node-version: '22.x'
                   lint: true
 
-    # Adapter auf allen Plattformen testen
+    # Runs unit, package and integration tests on all supported OS and Node.js versions
     adapter-tests:
         if: contains(github.event.head_commit.message, '[skip ci]') == false
         needs: [check-and-lint]
@@ -42,77 +47,62 @@ jobs:
                   node-version: ${{ matrix.node-version }}
                   os: ${{ matrix.os }}
 
-    # TGZ erstellen - ohne npm-Veroeffentlichung
+    # Publishes to npm and creates a GitHub release when a tag v*.*.* is pushed
     deploy:
         needs: [check-and-lint, adapter-tests]
         if: |
             contains(github.event.head_commit.message, '[skip ci]') == false &&
-            (
-                github.event_name == 'workflow_dispatch' ||
-                (
-                    github.event_name == 'push' &&
-                    startsWith(github.ref, 'refs/tags/v')
-                )
-            )
+            github.event_name == 'push' &&
+            startsWith(github.ref, 'refs/tags/v')
         runs-on: ubuntu-latest
-
         permissions:
             contents: write
-
+            id-token: write
         steps:
-            - name: Checkout
-              uses: actions/checkout@v6
+            - uses: ioBroker/testing-action-deploy@v1
+              with:
+                  node-version: '22.x'
+                  npm-token: ${{ secrets.NPM_TOKEN }}
+                  github-token: ${{ secrets.GITHUB_TOKEN }}
 
-            - name: Setup Node.js
-              uses: actions/setup-node@v6
+    # Builds the installable npm package (.tgz) after successful tests.
+    # Every run: downloadable under the run summary ("Artifacts").
+    # Tag v*.*.*: additionally attached to the GitHub release.
+    package:
+        needs: [check-and-lint, adapter-tests, deploy]
+        if: |
+            !cancelled() &&
+            github.event_name != 'pull_request' &&
+            needs.check-and-lint.result == 'success' &&
+            needs.adapter-tests.result == 'success' &&
+            (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
               with:
                   node-version: '22.x'
 
-            - name: Install dependencies
-              run: |
-                  if [ -f package-lock.json ]; then
-                      npm ci
-                  else
-                      npm install
-                  fi
+            - name: Create npm package (.tgz)
+              run: npm pack
 
-            - name: Check release version
-              if: startsWith(github.ref, 'refs/tags/v')
-              run: |
-                  VERSION=$(node -p "require('./package.json').version")
-                  test "v$VERSION" = "$GITHUB_REF_NAME"
-
-            - name: Build adapter
-              run: npm run build --if-present
-
-            - name: Create TGZ
-              run: |
-                  mkdir -p "$RUNNER_TEMP/package"
-                  npm pack --pack-destination "$RUNNER_TEMP/package"
-
-            - name: Upload TGZ artifact
+            - name: Upload .tgz as workflow artifact
               uses: actions/upload-artifact@v4
               with:
-                  name: ioBroker-Adapter
-                  path: ${{ runner.temp }}/package/*.tgz
+                  name: iobroker.eseecloud-local-package
+                  path: iobroker.eseecloud-local-*.tgz
                   if-no-files-found: error
 
-            - name: Create GitHub Release
+            - name: Attach .tgz to the GitHub release
               if: startsWith(github.ref, 'refs/tags/v')
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-                      gh release upload "$GITHUB_REF_NAME" \
-                          "$RUNNER_TEMP"/package/*.tgz --clobber
+                  if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+                      gh release upload "$GITHUB_REF_NAME" iobroker.eseecloud-local-*.tgz --clobber
                   else
-                      FLAGS=()
-                      if [[ "$GITHUB_REF_NAME" == *-* ]]; then
-                          FLAGS+=(--prerelease)
-                      fi
-                      gh release create "$GITHUB_REF_NAME" \
-                          "$RUNNER_TEMP"/package/*.tgz \
-                          --verify-tag \
-                          --generate-notes \
-                          "${FLAGS[@]}"
+                      gh release create "$GITHUB_REF_NAME" iobroker.eseecloud-local-*.tgz --title "$GITHUB_REF_NAME" --notes "See the changelog in README.md"
                   fi
