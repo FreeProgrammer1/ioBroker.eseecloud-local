@@ -48,7 +48,7 @@ jobs:
       - adapter-tests
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -72,6 +72,18 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      # On a release tag the .tgz is also attached to the GitHub release
+      - name: Attach package to GitHub release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" *.tgz --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" *.tgz --verify-tag --title "$GITHUB_REF_NAME" --notes "See the changelog in README.md"
+          fi
+
   deploy:
     needs:
       - check-and-lint
@@ -83,6 +95,9 @@ jobs:
       contents: write
       id-token: write
     steps:
+      # Publishing uses npm trusted publishing (OIDC, id-token: write), no npm token needed.
+      # Configure it once on npmjs.com: package settings > Trusted Publisher > GitHub Actions,
+      # FreeProgrammer1 / ioBroker.eseecloud-local / test-and-release.yml, allow "npm publish".
       - uses: ioBroker/testing-action-deploy@v1
         with:
           node-version: "24.x"
