@@ -6,13 +6,17 @@ updates:
           interval: monthly
           time: '04:00'
           timezone: Europe/Berlin
-      open-pull-requests-limit: 5
+      # Wait 7 days after a release before proposing it (supply chain protection)
+      cooldown:
+          default-days: 7
+      open-pull-requests-limit: 15
       versioning-strategy: increase
       ignore:
           # Major updates of the test tools are adopted manually after checking their changelog
           - dependency-name: '@iobroker/testing'
             update-types: ['version-update:semver-major']
-          - dependency-name: 'mocha'
+          # Node.js type definitions must match the minimum supported Node.js version
+          - dependency-name: '@types/node'
             update-types: ['version-update:semver-major']
 
     - package-ecosystem: github-actions
@@ -21,7 +25,9 @@ updates:
           interval: monthly
           time: '04:00'
           timezone: Europe/Berlin
-      open-pull-requests-limit: 5
+      cooldown:
+          default-days: 7
+      open-pull-requests-limit: 15
       ignore:
           # ioBroker test actions: major versions are adopted manually
           - dependency-name: 'ioBroker/*'
