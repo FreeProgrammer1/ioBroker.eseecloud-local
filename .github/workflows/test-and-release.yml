@@ -1,108 +1,89 @@
+
 name: Test and Release
 
 on:
-    push:
-        branches:
-            - '*'
-        # Changes of package.json are tested after the lock file update (see create-lockfile.yml)
-        paths-ignore:
-            - package.json
-        tags:
-            # normal versions
-            - 'v[0-9]+.[0-9]+.[0-9]+'
-            # pre-releases
-            - 'v[0-9]+.[0-9]+.[0-9]+-**'
-    pull_request: {}
-    # Allows starting the tests manually under Actions > Test and Release > Run workflow
-    workflow_dispatch: {}
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-**"
+  pull_request: {}
+  workflow_dispatch: {}
 
-# Cancel previous PR/branch runs when a new commit is pushed
 concurrency:
-    group: ${{ github.ref }}
-    cancel-in-progress: true
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-    # Checks dependency versions, io-package.json and package.json, runs ESLint
-    check-and-lint:
-        if: contains(github.event.head_commit.message, '[skip ci]') == false
-        runs-on: ubuntu-latest
-        steps:
-            - uses: ioBroker/testing-action-check@v1
-              with:
-                  node-version: '22.x'
-                  lint: true
+  check-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ioBroker/testing-action-check@v2
+        with:
+          node-version: "24.x"
+          install-command: "npm install"
+          lint: true
 
-    # Runs unit, package and integration tests on all supported OS and Node.js versions
-    adapter-tests:
-        if: contains(github.event.head_commit.message, '[skip ci]') == false
-        needs: [check-and-lint]
-        runs-on: ${{ matrix.os }}
-        strategy:
-            matrix:
-                node-version: [22.x, 24.x]
-                os: [ubuntu-latest, windows-latest, macos-latest]
-        steps:
-            - uses: ioBroker/testing-action-adapter@v1
-              with:
-                  node-version: ${{ matrix.node-version }}
-                  os: ${{ matrix.os }}
+  adapter-tests:
+    needs: check-and-lint
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+        node-version: [22.x, 24.x, 26.x]
+    steps:
+      - uses: ioBroker/testing-action-adapter@v1
+        with:
+          node-version: ${{ matrix.node-version }}
+          os: ${{ matrix.os }}
+          install-command: "npm install"
+          unit-test-command: "npm run test:unit"
 
-    # Publishes to npm and creates a GitHub release when a tag v*.*.* is pushed
-    deploy:
-        needs: [check-and-lint, adapter-tests]
-        if: |
-            contains(github.event.head_commit.message, '[skip ci]') == false &&
-            github.event_name == 'push' &&
-            startsWith(github.ref, 'refs/tags/v')
-        runs-on: ubuntu-latest
-        permissions:
-            contents: write
-            id-token: write
-        steps:
-            - uses: ioBroker/testing-action-deploy@v1
-              with:
-                  node-version: '22.x'
-                  npm-token: ${{ secrets.NPM_TOKEN }}
-                  github-token: ${{ secrets.GITHUB_TOKEN }}
+  package:
+    needs:
+      - check-and-lint
+      - adapter-tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-    # Builds the installable npm package (.tgz) after successful tests.
-    # Every run: downloadable under the run summary ("Artifacts").
-    # Tag v*.*.*: additionally attached to the GitHub release.
-    package:
-        needs: [check-and-lint, adapter-tests, deploy]
-        if: |
-            !cancelled() &&
-            github.event_name != 'pull_request' &&
-            needs.check-and-lint.result == 'success' &&
-            needs.adapter-tests.result == 'success' &&
-            (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
-        runs-on: ubuntu-latest
-        permissions:
-            contents: write
-        steps:
-            - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.x"
 
-            - uses: actions/setup-node@v4
-              with:
-                  node-version: '22.x'
+      - name: Install dependencies
+        run: npm install
 
-            - name: Create npm package (.tgz)
-              run: npm pack
+      - name: Create npm package
+        run: npm pack
 
-            - name: Upload .tgz as workflow artifact
-              uses: actions/upload-artifact@v4
-              with:
-                  name: iobroker.eseecloud-local-package
-                  path: iobroker.eseecloud-local-*.tgz
-                  if-no-files-found: error
+      - name: Upload installable package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ioBroker-installation-package
+          path: "*.tgz"
+          if-no-files-found: error
+          retention-days: 90
 
-            - name: Attach .tgz to the GitHub release
-              if: startsWith(github.ref, 'refs/tags/v')
-              env:
-                  GH_TOKEN: ${{ github.token }}
-              run: |
-                  if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-                      gh release upload "$GITHUB_REF_NAME" iobroker.eseecloud-local-*.tgz --clobber
-                  else
-                      gh release create "$GITHUB_REF_NAME" iobroker.eseecloud-local-*.tgz --title "$GITHUB_REF_NAME" --notes "See the changelog in README.md"
-                  fi
+  deploy:
+    needs:
+      - check-and-lint
+      - adapter-tests
+      - package
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: ioBroker/testing-action-deploy@v1
+        with:
+          node-version: "24.x"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
