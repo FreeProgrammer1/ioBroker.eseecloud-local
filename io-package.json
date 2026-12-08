@@ -1,9 +1,22 @@
 {
     "common": {
         "name": "eseecloud-local",
-        "version": "0.2.1",
+        "version": "0.2.2",
         "news": {
-              "0.2.1": {
+            "0.2.2": {
+                "en": "Timers are managed by the adapter (cleaned up on stop); repository checker findings fixed",
+                "de": "Timer werden über den Adapter verwaltet (beim Stoppen aufgeräumt); Hinweise des Repository-Checkers behoben",
+                "ru": "Таймеры управляются адаптером (очищаются при остановке); исправлены замечания проверки репозитория",
+                "pt": "Os temporizadores são geridos pelo adaptador (limpos ao parar); corrigidas as indicações do verificador do repositório",
+                "nl": "Timers worden door de adapter beheerd (opgeruimd bij stoppen); meldingen van de repository-checker opgelost",
+                "fr": "Les minuteries sont gérées par l'adaptateur (nettoyées à l'arrêt) ; remarques du vérificateur de dépôt corrigées",
+                "it": "I timer sono gestiti dall'adattatore (rimossi all'arresto); corrette le segnalazioni del controllo del repository",
+                "es": "Los temporizadores los gestiona el adaptador (se limpian al detenerse); corregidos los avisos del comprobador del repositorio",
+                "pl": "Timery są zarządzane przez adapter (czyszczone przy zatrzymaniu); poprawiono uwagi narzędzia sprawdzającego repozytorium",
+                "uk": "Таймери керуються адаптером (очищаються під час зупинки); виправлено зауваження перевірки репозиторію",
+                "zh-cn": "定时器由适配器管理（停止时自动清理）；修复仓库检查器提示的问题"
+            },
+            "0.2.1": {
                 "en": "Preparation for public npm release.",
                 "de": "Vorbereitung der öffentlichen npm-Veröffentlichung.",
                 "ru": "Подготовка к публичной публикации npm.",
@@ -15,7 +28,7 @@
                 "pl": "Przygotowanie do publicznej publikacji w npm.",
                 "uk": "Підготовка до публічної публікації npm.",
                 "zh-cn": "准备在 npm 上公开发布。"
-              }
+            }
         },
         "titleLang": {
             "en": "EseeCloud Local",
@@ -82,7 +95,7 @@
         ],
         "globalDependencies": [
             {
-                "admin": ">=7.6.17"
+                "admin": ">=7.6.20"
             }
         ]
     },

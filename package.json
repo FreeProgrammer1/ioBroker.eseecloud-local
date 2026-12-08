@@ -1,6 +1,6 @@
 {
   "name": "iobroker.eseecloud-local",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Local KP2P camera streams from EseeCloud NVRs for ioBroker (MJPEG, snapshot, player, PTZ) without cloud",
   "author": {
     "name": "FreeProgrammer1",
@@ -34,8 +34,7 @@
   },
   "devDependencies": {
     "@iobroker/eslint-config": "^2.3.4",
-    "@iobroker/testing": "^6.3.4",
-    "mocha": "^11.8.0"
+    "@iobroker/testing": "^6.3.4"
   },
   "main": "main.js",
   "files": [
@@ -48,6 +47,7 @@
   ],
   "scripts": {
     "test:js": "node --test test/*.test.js",
+    "test:unit": "node --test test/*.test.js",
     "test:package": "mocha test/package --exit",
     "test:integration": "mocha test/integration --exit",
     "test": "npm run test:js && npm run test:package",

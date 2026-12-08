@@ -12,6 +12,7 @@ const { createVideo } = require('./lib/video');
 const { makeHttp } = require('./lib/http');
 const { PtzController, sendPtz } = require('./lib/ptz');
 const { sendPreset, normalizeName } = require('./lib/presets');
+const { useAdapter } = require('./lib/timers');
 const {
     activationMode,
     ptzPolicy,
@@ -96,6 +97,8 @@ function guessHost(nvr) {
 class EseecloudLocal extends utils.Adapter {
     constructor(options = {}) {
         super({ ...options, name: 'eseecloud-local' });
+        // All timers of the lib modules are created via the adapter and cleared by js-controller on unload
+        useAdapter(this);
         this.cameras = new Map();
         this.sessions = new Map();
         this.stopping = false;
@@ -335,12 +338,12 @@ class EseecloudLocal extends utils.Adapter {
             `Lokaler Kamera-Webserver auf Port ${this.webPort}; ${[...this.cameras.values()].filter(x => x.enabled).length} Kameras aktiv. URLs unter camera.*.playerUrl.`,
         );
         this.probe();
-        this.probeTimer = setInterval(() => this.probe(), 30000);
+        this.probeTimer = this.setInterval(() => this.probe(), 30000);
         if (c.autoScan !== false) {
             this.launchScan();
         }
         if (c.useInventory !== false) {
-            this.inventoryTimer = setInterval(
+            this.inventoryTimer = this.setInterval(
                 () => {
                     if (!this.scanning && !this.stopping) {
                         this.refreshInventory(false).catch(e => {
@@ -1087,8 +1090,8 @@ class EseecloudLocal extends utils.Adapter {
         this.presetAbort.abort();
         this.scanController?.abort();
         this.inventoryController?.abort();
-        clearInterval(this.inventoryTimer);
-        clearInterval(this.probeTimer);
+        this.clearInterval(this.inventoryTimer);
+        this.clearInterval(this.probeTimer);
         this.probeSocket?.destroy();
         for (const s of [...this.sessions.values()]) {
             s.video.stop();

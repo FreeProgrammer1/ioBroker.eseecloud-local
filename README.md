@@ -98,10 +98,16 @@ The built-in web server only speaks HTTP. HTTPS dashboards may block it as mixed
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.2 (2026-12-08)
+
+- (FreeProgrammer1) All timers are created via the adapter, so js-controller cleans them up when the instance stops
+- (FreeProgrammer1) Repository checker findings fixed (license notices, dependencies, Dependabot configuration)
+- (FreeProgrammer1) Minimum admin version 7.6.20
+
 ### 0.2.1 (2026-12-08)
 
-- Public
-  
+- (FreeProgrammer1) First public release on npm
+
 ### 0.2.0 (2026-12-04)
 
 - (FreeProgrammer1) Prepared for the ioBroker repository: readable source code, ESLint/Prettier, admin translations (11 languages)
@@ -110,33 +116,7 @@ The built-in web server only speaks HTTP. HTTPS dashboards may block it as mixed
 - (FreeProgrammer1) Fixed a STOP error that could be hidden after a failed PTZ move
 - (FreeProgrammer1) Added GitHub Actions with package and integration tests
 
-### 0.1.6
-
-- Local KP2P presets with names, recall, save and experimental delete
-
-### 0.1.5
-
-- NVR camera titles, HD/SD encoder parameters and read-only preset configuration
-
-### 0.1.4
-
-- Actual camera status in admin, separate online/stream states, read-only PTZ diagnostics
-
-### 0.1.3
-
-- PTZ directional controls with automatic stop and separate control URL
-
-### 0.1.2
-
-- HTTP camera inventory and periodic NVR status, stream scan as fallback
-
-### 0.1.1
-
-- Channel discovery on startup, SD/HD fallback, manual rescan
-
-### 0.1.0
-
-- Initial test version
+Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
 ## License
 
@@ -144,7 +124,7 @@ MIT License
 
 Copyright (c) 2026 FreeProgrammer1 <freeprogrammer1@mail.de>
 
-The KP2P transport is derived from [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p) (MIT, Copyright (c) 2026 dooxlait).
+The KP2P transport is derived from the MIT licensed project [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p); its license notice is included in [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
 FFmpeg is installed through `ffmpeg-static` (GPL-3.0-or-later) and started as a separate process; see [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
