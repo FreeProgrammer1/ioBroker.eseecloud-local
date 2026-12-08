@@ -48,8 +48,8 @@
   "scripts": {
     "test:js": "node --test test/*.test.js",
     "test:unit": "node --test test/*.test.js",
-    "test:package": "mocha test/package --exit",
-    "test:integration": "mocha test/integration --exit",
+    "test:package": "node test/mocha.js test/package.js --exit",
+    "test:integration": "node test/mocha.js test/integration.js --exit",
     "test": "npm run test:js && npm run test:package",
     "lint": "eslint -c eslint.config.mjs ."
   }
