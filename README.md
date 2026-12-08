@@ -98,7 +98,10 @@ The built-in web server only speaks HTTP. HTTPS dashboards may block it as mixed
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.1 (2026-12-08)
 
+- Public
+  
 ### 0.2.0 (2026-12-04)
 
 - (FreeProgrammer1) Prepared for the ioBroker repository: readable source code, ESLint/Prettier, admin translations (11 languages)
