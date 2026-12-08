@@ -23,6 +23,18 @@ function loadAdapter() {
         setState(id, v) {
             this.states.set(id, v);
         }
+        setTimeout(cb, ms) {
+            return globalThis.setTimeout(cb, ms);
+        }
+        clearTimeout(t) {
+            globalThis.clearTimeout(t);
+        }
+        setInterval(cb, ms) {
+            return globalThis.setInterval(cb, ms);
+        }
+        clearInterval(t) {
+            globalThis.clearInterval(t);
+        }
     }
     const original = Module._load;
     Module._load = function (name, ...args) {
@@ -48,6 +60,7 @@ test('missing NVR address: clear warning, no server, no crash, clean unload', as
     assert.ok(a.logs.some(([level, m]) => level === 'warn' && /NVR-Adresse/.test(m)));
     await new Promise(resolve => a.emit('unload', resolve));
     assert.equal(a.stopping, true);
+    assert.ok(!a.logs.some(([, m]) => /Beenden/.test(m)), 'unload must not fail');
 });
 
 test('invalid configuration is reported and the instance stays idle', async () => {
