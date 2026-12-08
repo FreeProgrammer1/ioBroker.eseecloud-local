@@ -3,45 +3,19 @@
         "name": "eseecloud-local",
         "version": "0.2.1",
         "news": {
-            "0.2.0": {
-                "en": "Prepared for the ioBroker repository: readable code, translations, corrected object roles, clean start without configuration, automated tests",
-                "de": "Vorbereitung für das ioBroker-Repository: lesbarer Code, Übersetzungen, korrigierte Objektrollen, sauberer Start ohne Konfiguration, automatische Tests",
-                "ru": "Подготовка к репозиторию ioBroker: читаемый код, переводы, исправленные роли объектов, корректный запуск без настройки, автоматические тесты",
-                "pt": "Preparado para o repositório ioBroker: código legível, traduções, funções de objetos corrigidas, arranque limpo sem configuração, testes automáticos",
-                "nl": "Voorbereid voor de ioBroker-repository: leesbare code, vertalingen, gecorrigeerde objectrollen, schone start zonder configuratie, automatische tests",
-                "fr": "Préparé pour le dépôt ioBroker : code lisible, traductions, rôles d'objets corrigés, démarrage propre sans configuration, tests automatiques",
-                "it": "Preparato per il repository ioBroker: codice leggibile, traduzioni, ruoli degli oggetti corretti, avvio pulito senza configurazione, test automatici",
-                "es": "Preparado para el repositorio de ioBroker: código legible, traducciones, roles de objetos corregidos, inicio limpio sin configuración, pruebas automáticas",
-                "pl": "Przygotowanie do repozytorium ioBroker: czytelny kod, tłumaczenia, poprawione role obiektów, czysty start bez konfiguracji, testy automatyczne",
-                "uk": "Підготовка до репозиторію ioBroker: читабельний код, переклади, виправлені ролі об'єктів, коректний запуск без налаштування, автоматичні тести",
-                "zh-cn": "为 ioBroker 仓库做准备：可读代码、翻译、修正对象角色、无配置时正常启动、自动化测试"
-            },
-            "0.1.6": {
-                "en": "Local KP2P presets with names, recall, save and experimental delete",
-                "de": "Lokale Positionsverwaltung über KP2P mit Namen, Anfahren, Speichern und experimentellem Löschen",
-                "ru": "Локальные пресеты через KP2P: имена, вызов, сохранение и экспериментальное удаление",
-                "pt": "Predefinições locais via KP2P com nomes, chamada, gravação e eliminação experimental",
-                "nl": "Lokale KP2P-presets met namen, oproepen, opslaan en experimenteel verwijderen",
-                "fr": "Préréglages locaux via KP2P avec noms, rappel, enregistrement et suppression expérimentale",
-                "it": "Preset locali via KP2P con nomi, richiamo, salvataggio ed eliminazione sperimentale",
-                "es": "Presets locales mediante KP2P con nombres, recuperación, guardado y borrado experimental",
-                "pl": "Lokalne presety przez KP2P z nazwami, przywoływaniem, zapisem i eksperymentalnym usuwaniem",
-                "uk": "Локальні пресети через KP2P: імена, виклик, збереження та експериментальне видалення",
-                "zh-cn": "通过 KP2P 的本地预置位：命名、调用、保存及实验性删除"
-            },
-            "0.1.5": {
-                "en": "NVR camera titles, HD/SD encoder parameters and read-only preset configuration",
-                "de": "NVR-Kameranamen, HD/SD-Encoderparameter und lesende PTZ-Positionskonfiguration",
-                "ru": "Названия камер из NVR, параметры кодера HD/SD и чтение конфигурации пресетов",
-                "pt": "Títulos das câmaras do NVR, parâmetros do codificador HD/SD e configuração de predefinições só de leitura",
-                "nl": "NVR-cameratitels, HD/SD-encoderparameters en alleen-lezen presetconfiguratie",
-                "fr": "Titres des caméras du NVR, paramètres d'encodeur HD/SD et configuration des préréglages en lecture seule",
-                "it": "Titoli telecamere NVR, parametri encoder HD/SD e configurazione preset in sola lettura",
-                "es": "Títulos de cámaras del NVR, parámetros del codificador HD/SD y configuración de presets de solo lectura",
-                "pl": "Nazwy kamer z NVR, parametry kodera HD/SD i konfiguracja presetów tylko do odczytu",
-                "uk": "Назви камер з NVR, параметри кодера HD/SD і конфігурація пресетів лише для читання",
-                "zh-cn": "NVR 摄像头标题、HD/SD 编码参数及只读预置位配置"
-            }
+              "0.2.1": {
+                "en": "Preparation for public npm release.",
+                "de": "Vorbereitung der öffentlichen npm-Veröffentlichung.",
+                "ru": "Подготовка к публичной публикации npm.",
+                "pt": "Preparação para publicação pública no npm.",
+                "nl": "Voorbereiding voor openbare npm-publicatie.",
+                "fr": "Préparation de la publication publique sur npm.",
+                "it": "Preparazione per la pubblicazione pubblica su npm.",
+                "es": "Preparación para la publicación pública en npm.",
+                "pl": "Przygotowanie do publicznej publikacji w npm.",
+                "uk": "Підготовка до публічної публікації npm.",
+                "zh-cn": "准备在 npm 上公开发布。"
+              }
         },
         "titleLang": {
             "en": "EseeCloud Local",
