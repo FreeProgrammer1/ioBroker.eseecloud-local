@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "eseecloud-local",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "news": {
             "0.2.0": {
                 "en": "Prepared for the ioBroker repository: readable code, translations, corrected object roles, clean start without configuration, automated tests",
