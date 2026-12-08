@@ -1,0 +1,41 @@
+# Uploads the current version to the npm staging area ("npm stage publish").
+# npm requires this for the first version of a new package when the token is limited to staging.
+# Afterwards the version must be approved with 2FA on npmjs.com.
+# Start manually: Actions > Stage npm release > Run workflow
+name: Stage npm release
+
+on:
+    workflow_dispatch:
+        inputs:
+            ref:
+                description: 'Tag or branch to publish (e.g. v0.2.1)'
+                required: true
+                default: 'v0.2.1'
+
+permissions:
+    contents: read
+
+jobs:
+    stage:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  ref: ${{ inputs.ref }}
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24.x'
+                  registry-url: 'https://registry.npmjs.org'
+
+            # Staged publishing needs a current npm CLI
+            - name: Update npm
+              run: npm install -g npm@latest && npm --version
+
+            - name: Show package version
+              run: node -p "require('./package.json').name + '@' + require('./package.json').version"
+
+            - name: Stage the package on npm
+              run: npm stage publish --access public
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
