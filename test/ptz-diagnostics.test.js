@@ -29,7 +29,7 @@ test('only documented read endpoints are called; unknown result stays unknown ev
         requests.push([req.method, req.url]);
         res.end(JSON.stringify({ PTZ: true, Preset: [1, 2], Password: 'dummy-secret' }));
     });
-    await new Promise((r) => s.listen(0, '127.0.0.1', r));
+    await new Promise(r => s.listen(0, '127.0.0.1', r));
     try {
         const r = await diagnose(
             { host: '127.0.0.1', httpPort: s.address().port },

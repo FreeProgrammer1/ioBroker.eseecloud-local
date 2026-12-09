@@ -21,3 +21,4 @@ admin/i18n/*/flat.txt
 # Private test recordings
 *.h265
 *.h264
+.commitinfo

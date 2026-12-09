@@ -1,0 +1,26 @@
+# No dot-directories except github/vscode
+.*/
+!.vscode/
+!.github/
+
+*.code-workspace
+node_modules
+nbproject
+.idea
+.vs
+
+# npm package files
+iobroker.*.tgz
+
+Thumbs.db
+
+# i18n intermediate files
+admin/i18n/flat.txt
+admin/i18n/*/flat.txt
+
+# Private test recordings
+*.h265
+*.h264
+
+# ioBroker release-script / dev tools
+.commitinfo

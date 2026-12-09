@@ -21,7 +21,7 @@ function clientFor(fn) {
     }
     return { Client, calls, closed };
 }
-const opts = (x) => ({ Client: x.Client, timeoutMs: 30, retryDelayMs: 0 });
+const opts = x => ({ Client: x.Client, timeoutMs: 30, retryDelayMs: 0 });
 function frames(h, m = meta) {
     h.status('authenticated');
     h.meta(m);
