@@ -104,6 +104,10 @@ The built-in web server only speaks HTTP. HTTPS dashboards may block it as mixed
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.4 (2026-12-10)
+
+- (FreeProgrammer1) Object names translated into all 11 ioBroker languages
+
 ### 0.2.3 (2026-12-10)
 
 - (FreeProgrammer1) All log messages, errors and state values are in English; web player and admin camera table follow the system language (English/German)

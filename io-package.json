@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "eseecloud-local",
-        "version": "0.2.3",
+        "version": "0.2.4",
         "news": {
+            "0.2.4": {
+                "en": "Object names translated into all 11 ioBroker languages",
+                "de": "Objektnamen in alle 11 ioBroker-Sprachen übersetzt",
+                "ru": "Имена объектов переведены на все 11 языков ioBroker",
+                "pt": "Nomes dos objetos traduzidos para as 11 línguas do ioBroker",
+                "nl": "Objectnamen vertaald in alle 11 ioBroker-talen",
+                "fr": "Noms des objets traduits dans les 11 langues ioBroker",
+                "it": "Nomi degli oggetti tradotti in tutte le 11 lingue di ioBroker",
+                "es": "Nombres de objetos traducidos a los 11 idiomas de ioBroker",
+                "pl": "Nazwy obiektów przetłumaczone na wszystkie 11 języków ioBroker",
+                "uk": "Назви об'єктів перекладено всіма 11 мовами ioBroker",
+                "zh-cn": "对象名称已翻译为全部 11 种 ioBroker 语言"
+            },
             "0.2.3": {
                 "en": "Review findings fixed: English texts, translated web player and admin table, used resources registration, info.connection checks the login, names and settings kept on restart",
                 "de": "Review-Hinweise umgesetzt: englische Texte, übersetzter Web-Player und Admin-Tabelle, Registrierung belegter Ressourcen, info.connection prüft die Anmeldung, Namen und Einstellungen bleiben beim Neustart erhalten",
@@ -226,7 +239,16 @@
             "common": {
                 "name": {
                     "en": "Information",
-                    "de": "Informationen"
+                    "de": "Informationen",
+                    "ru": "Информация",
+                    "pt": "Informação",
+                    "nl": "Informatie",
+                    "fr": "Informations",
+                    "it": "Informazioni",
+                    "es": "Información",
+                    "pl": "Informacje",
+                    "uk": "Інформація",
+                    "zh-cn": "信息"
                 }
             },
             "native": {}
@@ -237,7 +259,16 @@
             "common": {
                 "name": {
                     "en": "NVR reachable and login accepted",
-                    "de": "NVR erreichbar und Anmeldung akzeptiert"
+                    "de": "NVR erreichbar und Anmeldung akzeptiert",
+                    "ru": "NVR доступен и вход выполнен",
+                    "pt": "NVR acessível e login aceite",
+                    "nl": "NVR bereikbaar en aanmelding geaccepteerd",
+                    "fr": "NVR joignable et connexion acceptée",
+                    "it": "NVR raggiungibile e accesso accettato",
+                    "es": "NVR accesible e inicio de sesión aceptado",
+                    "pl": "NVR osiągalny i logowanie zaakceptowane",
+                    "uk": "NVR доступний і вхід прийнято",
+                    "zh-cn": "NVR 可访问且登录已接受"
                 },
                 "type": "boolean",
                 "role": "indicator.connected",
@@ -253,7 +284,16 @@
             "common": {
                 "name": {
                     "en": "Start channel search",
-                    "de": "Kanalsuche starten"
+                    "de": "Kanalsuche starten",
+                    "ru": "Запустить поиск каналов",
+                    "pt": "Iniciar pesquisa de canais",
+                    "nl": "Kanaalzoeken starten",
+                    "fr": "Lancer la recherche de canaux",
+                    "it": "Avvia ricerca canali",
+                    "es": "Iniciar búsqueda de canales",
+                    "pl": "Rozpocznij wyszukiwanie kanałów",
+                    "uk": "Запустити пошук каналів",
+                    "zh-cn": "开始通道搜索"
                 },
                 "type": "boolean",
                 "role": "button",
@@ -269,7 +309,16 @@
             "common": {
                 "name": {
                     "en": "Channel search running",
-                    "de": "Kanalsuche läuft"
+                    "de": "Kanalsuche läuft",
+                    "ru": "Поиск каналов выполняется",
+                    "pt": "Pesquisa de canais em curso",
+                    "nl": "Kanaalzoeken actief",
+                    "fr": "Recherche de canaux en cours",
+                    "it": "Ricerca canali in corso",
+                    "es": "Búsqueda de canales en curso",
+                    "pl": "Wyszukiwanie kanałów w toku",
+                    "uk": "Пошук каналів триває",
+                    "zh-cn": "通道搜索进行中"
                 },
                 "type": "boolean",
                 "role": "indicator",
@@ -285,7 +334,16 @@
             "common": {
                 "name": {
                     "en": "Channel search progress",
-                    "de": "Fortschritt Kanalsuche"
+                    "de": "Fortschritt Kanalsuche",
+                    "ru": "Ход поиска каналов",
+                    "pt": "Progresso da pesquisa de canais",
+                    "nl": "Voortgang kanaalzoeken",
+                    "fr": "Progression de la recherche de canaux",
+                    "it": "Avanzamento ricerca canali",
+                    "es": "Progreso de la búsqueda de canales",
+                    "pl": "Postęp wyszukiwania kanałów",
+                    "uk": "Хід пошуку каналів",
+                    "zh-cn": "通道搜索进度"
                 },
                 "type": "string",
                 "role": "text",
@@ -301,7 +359,16 @@
             "common": {
                 "name": {
                     "en": "Confirmed camera channels",
-                    "de": "Bestätigte Kamerakanäle"
+                    "de": "Bestätigte Kamerakanäle",
+                    "ru": "Подтверждённые каналы камер",
+                    "pt": "Canais de câmara confirmados",
+                    "nl": "Bevestigde camerakanalen",
+                    "fr": "Canaux de caméra confirmés",
+                    "it": "Canali telecamera confermati",
+                    "es": "Canales de cámara confirmados",
+                    "pl": "Potwierdzone kanały kamer",
+                    "uk": "Підтверджені канали камер",
+                    "zh-cn": "已确认的摄像头通道"
                 },
                 "type": "number",
                 "role": "value",
@@ -317,7 +384,16 @@
             "common": {
                 "name": {
                     "en": "HTTP camera list available",
-                    "de": "HTTP-Kameraliste verfügbar"
+                    "de": "HTTP-Kameraliste verfügbar",
+                    "ru": "HTTP-список камер доступен",
+                    "pt": "Lista de câmaras HTTP disponível",
+                    "nl": "HTTP-cameralijst beschikbaar",
+                    "fr": "Liste HTTP des caméras disponible",
+                    "it": "Elenco telecamere HTTP disponibile",
+                    "es": "Lista de cámaras HTTP disponible",
+                    "pl": "Lista kamer HTTP dostępna",
+                    "uk": "HTTP-список камер доступний",
+                    "zh-cn": "HTTP 摄像头列表可用"
                 },
                 "type": "boolean",
                 "role": "indicator",
@@ -333,7 +409,16 @@
             "common": {
                 "name": {
                     "en": "HTTP status available",
-                    "de": "HTTP-Status verfügbar"
+                    "de": "HTTP-Status verfügbar",
+                    "ru": "HTTP-статус доступен",
+                    "pt": "Estado HTTP disponível",
+                    "nl": "HTTP-status beschikbaar",
+                    "fr": "État HTTP disponible",
+                    "it": "Stato HTTP disponibile",
+                    "es": "Estado HTTP disponible",
+                    "pl": "Stan HTTP dostępny",
+                    "uk": "HTTP-стан доступний",
+                    "zh-cn": "HTTP 状态可用"
                 },
                 "type": "boolean",
                 "role": "indicator",
@@ -349,7 +434,16 @@
             "common": {
                 "name": {
                     "en": "Configured cameras",
-                    "de": "Konfigurierte Kameras"
+                    "de": "Konfigurierte Kameras",
+                    "ru": "Настроенные камеры",
+                    "pt": "Câmaras configuradas",
+                    "nl": "Geconfigureerde camera's",
+                    "fr": "Caméras configurées",
+                    "it": "Telecamere configurate",
+                    "es": "Cámaras configuradas",
+                    "pl": "Skonfigurowane kamery",
+                    "uk": "Налаштовані камери",
+                    "zh-cn": "已配置的摄像头"
                 },
                 "type": "number",
                 "role": "value",
@@ -365,7 +459,16 @@
             "common": {
                 "name": {
                     "en": "Online according to NVR",
-                    "de": "Laut NVR online"
+                    "de": "Laut NVR online",
+                    "ru": "В сети по данным NVR",
+                    "pt": "Online segundo o NVR",
+                    "nl": "Online volgens NVR",
+                    "fr": "En ligne selon le NVR",
+                    "it": "Online secondo il NVR",
+                    "es": "En línea según el NVR",
+                    "pl": "Online według NVR",
+                    "uk": "Онлайн за даними NVR",
+                    "zh-cn": "NVR 显示在线"
                 },
                 "type": "number",
                 "role": "value",
@@ -381,7 +484,16 @@
             "common": {
                 "name": {
                     "en": "PTZ / preset: read-only NVR diagnostics",
-                    "de": "PTZ / Preset: lesende NVR-Diagnose"
+                    "de": "PTZ / Preset: lesende NVR-Diagnose",
+                    "ru": "PTZ / предустановки: диагностика NVR (только чтение)",
+                    "pt": "PTZ / predefinições: diagnóstico do NVR (só leitura)",
+                    "nl": "PTZ / presets: NVR-diagnose (alleen lezen)",
+                    "fr": "PTZ / préréglages : diagnostic NVR (lecture seule)",
+                    "it": "PTZ / preset: diagnostica NVR (sola lettura)",
+                    "es": "PTZ / presets: diagnóstico del NVR (solo lectura)",
+                    "pl": "PTZ / presety: diagnostyka NVR (tylko odczyt)",
+                    "uk": "PTZ / пресети: діагностика NVR (лише читання)",
+                    "zh-cn": "PTZ / 预置位：NVR 只读诊断"
                 },
                 "type": "string",
                 "role": "json",

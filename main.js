@@ -28,7 +28,7 @@ const { discoverChannel } = require('./lib/discovery');
 const { readJson, normalizeInventory, normalizeStatus } = require('./lib/inventory');
 const { diagnose } = require('./lib/ptz-diagnostics');
 const { normalizeStream, normalizeEncode, resolveName, emptyStream } = require('./lib/stream-info');
-const { cameraStateNames, ptzStateNames, presetStateNames, nameOf } = require('./lib/names');
+const { cameraStateNames, ptzStateNames, presetStateNames, channelNames, toI18n, nameOf } = require('./lib/names');
 const { setTimeout: delay } = require('node:timers/promises');
 const run = promisify(execFile);
 const fields = {
@@ -244,7 +244,7 @@ class EseecloudLocal extends utils.Adapter {
         const table = Array.isArray(c.cameras) ? c.cameras : [];
         await this.ensureObject(
             'camera',
-            { type: 'channel', common: { name: { en: 'Cameras', de: 'Kameras' } }, native: {} },
+            { type: 'channel', common: { name: toI18n(channelNames.cameras) }, native: {} },
             ['Kameras'],
         );
         for (let i = 1; i <= 10; i++) {
@@ -628,7 +628,7 @@ class EseecloudLocal extends utils.Adapter {
             root,
             {
                 type: 'channel',
-                common: { name: { en: 'Local presets', de: 'Lokale Positionen' } },
+                common: { name: toI18n(channelNames.localPresets) },
                 native: {},
             },
             ['Lokale Positionen', 'Local presets'],
@@ -639,7 +639,7 @@ class EseecloudLocal extends utils.Adapter {
                 base,
                 {
                     type: 'channel',
-                    common: { name: { en: `Preset ${slot}`, de: `Position ${slot}` } },
+                    common: { name: toI18n(channelNames.preset, ` ${slot}`) },
                     native: {},
                 },
                 [`Position ${slot}`, `Preset ${slot}`],
