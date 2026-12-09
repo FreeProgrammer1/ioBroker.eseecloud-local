@@ -12,6 +12,9 @@ const { createVideo } = require('./lib/video');
 const { makeHttp } = require('./lib/http');
 const { PtzController, sendPtz } = require('./lib/ptz');
 const { sendPreset, normalizeName } = require('./lib/presets');
+const { useAdapter } = require('./lib/timers');
+// Exit code for a start failure that the user has to fix (js-controller does not restart the instance)
+const EXIT_START_FAILED = utils.EXIT_CODES?.ADAPTER_REQUESTED_TERMINATION ?? 11;
 const {
     activationMode,
     ptzPolicy,
@@ -25,6 +28,7 @@ const { discoverChannel } = require('./lib/discovery');
 const { readJson, normalizeInventory, normalizeStatus } = require('./lib/inventory');
 const { diagnose } = require('./lib/ptz-diagnostics');
 const { normalizeStream, normalizeEncode, resolveName, emptyStream } = require('./lib/stream-info');
+const { cameraStateNames, ptzStateNames, presetStateNames, nameOf } = require('./lib/names');
 const { setTimeout: delay } = require('node:timers/promises');
 const run = promisify(execFile);
 const fields = {
@@ -52,7 +56,7 @@ const fields = {
     humanDetection: ['boolean', 'indicator'],
     faceDetection: ['boolean', 'indicator'],
     ptzCapability: ['string', 'text'],
-    nvrOnline: ['boolean', 'indicator.connected'],
+    nvrOnline: ['boolean', 'indicator'],
     nvrStatusKnown: ['boolean', 'indicator'],
     nvrStatus: ['string', 'text'],
     wifiSignal: ['number', 'value'],
@@ -64,8 +68,9 @@ const fields = {
     name: ['string', 'text'],
     enabled: ['boolean', 'indicator'],
     quality: ['string', 'text', true],
-    online: ['boolean', 'indicator.connected'],
-    streamOnline: ['boolean', 'indicator.connected'],
+    online: ['boolean', 'indicator'],
+    unreachable: ['boolean', 'indicator.maintenance.unreach'],
+    streamOnline: ['boolean', 'indicator'],
     active: ['boolean', 'indicator'],
     clients: ['number', 'value'],
     codec: ['string', 'text'],
@@ -89,13 +94,15 @@ function guessHost(nvr) {
     const first = nvr.split('.').slice(0, 3).join('.');
     const ips = Object.values(os.networkInterfaces())
         .flat()
-        .filter((a) => a && a.family === 'IPv4' && !a.internal)
-        .map((a) => a.address);
-    return ips.find((ip) => ip.startsWith(first + '.')) || ips[0] || '127.0.0.1';
+        .filter(a => a && a.family === 'IPv4' && !a.internal)
+        .map(a => a.address);
+    return ips.find(ip => ip.startsWith(`${first}.`)) || ips[0] || '127.0.0.1';
 }
 class EseecloudLocal extends utils.Adapter {
     constructor(options = {}) {
         super({ ...options, name: 'eseecloud-local' });
+        // All timers of the lib modules are created via the adapter and cleared by js-controller on unload
+        useAdapter(this);
         this.cameras = new Map();
         this.sessions = new Map();
         this.stopping = false;
@@ -103,41 +110,60 @@ class EseecloudLocal extends utils.Adapter {
         this.scanReserved = 0;
         this.presetAbort = new AbortController();
         this.presetBusy = false;
+        this.lang = 'en';
+        this.tcpOk = false;
+        // null = credentials not verified yet, true = login confirmed, false = login rejected
+        this.authOk = null;
         this.on('ready', () =>
-            this.ready().catch(async (e) => {
-                this.log.error(`Start fehlgeschlagen: ${e.message}`);
-                // Stay idle without a restart loop; the user has to fix the configuration first.
+            this.ready().catch(async e => {
+                this.log.error(`Start failed: ${e.message}`);
                 await this.shutdown().catch(() => {});
-                await this.setStateAsync('info.connection', false, true).catch(() => {});
+                // Do not keep an instance running that does nothing; the configuration has to be fixed first.
+                if (typeof this.terminate === 'function') {
+                    this.terminate(`Start failed: ${e.message}`, EXIT_START_FAILED);
+                }
             }),
         );
-        this.on('stateChange', (id, state) => this.onState(id, state).catch((e) => this.log.warn(e.message)));
-        this.on('message', (obj) => {
+        this.on('stateChange', (id, state) => this.onState(id, state).catch(e => this.log.warn(e.message)));
+        this.on('message', obj => {
             if (obj?.command === 'cameraSummary' && obj.callback) {
-                this.sendTo(obj.from, obj.command, summary(this.cameras), obj.callback);
+                this.sendTo(obj.from, obj.command, summary(this.cameras, this.lang), obj.callback);
             }
         });
-        this.on('unload', (cb) => {
+        this.on('unload', cb => {
+            // js-controller refuses new adapter timers during unload. The final PTZ STOP still needs its
+            // timeout, so the lib modules use Node.js timers from now on (all of them are cleared in shutdown()).
+            useAdapter(null);
             this.shutdown()
-                .catch((e) => this.log.warn(`Beenden: ${e.message}`))
+                .catch(e => this.log.warn(`Unload: ${e.message}`))
                 .finally(() => cb());
         });
     }
     /**
      * Creates an object or updates its definition (type, role, read/write, states, ...) on upgrades.
-     * A name changed by the user is kept.
+     * A name changed by the user is kept. Names set by older versions (technical id or German text)
+     * are replaced by the current translated name.
      *
      * @param {string} id object id relative to the namespace
-     * @param {{type: string, common: Record<string, any>, native?: object}} obj object definition
+     * @param {{type: string, common: Record<string, unknown>, native?: object}} obj object definition
+     * @param {string[]} [legacyNames] names set by older versions
      */
-    async ensureObject(id, obj) {
+    async ensureObject(id, obj, legacyNames = []) {
         const existing = await this.getObjectAsync(id);
         if (!existing) {
             await this.setObjectAsync(id, { native: {}, ...obj });
             return;
         }
         const common = { ...obj.common };
-        delete common.name;
+        const oldName = existing.common?.name;
+        const ownName =
+            oldName === undefined ||
+            oldName === id.split('.').pop() ||
+            legacyNames.includes(oldName) ||
+            (typeof oldName === 'object' && oldName !== null);
+        if (!ownName || JSON.stringify(oldName) === JSON.stringify(common.name)) {
+            delete common.name;
+        }
         const changed =
             existing.type !== obj.type ||
             Object.entries(common).some(([k, v]) => JSON.stringify(existing.common?.[k]) !== JSON.stringify(v));
@@ -148,7 +174,7 @@ class EseecloudLocal extends utils.Adapter {
     async getKey(control = false) {
         if (!control && this.config.accessKey) {
             if (!/^[A-Za-z0-9_-]{16,128}$/.test(this.config.accessKey)) {
-                throw Error('Zugriffsschlüssel: 16–128 Zeichen A–Z, a–z, 0–9, _ oder -');
+                throw Error('Access key: 16-128 characters A-Z, a-z, 0-9, _ or -');
             }
             return this.config.accessKey;
         }
@@ -169,12 +195,18 @@ class EseecloudLocal extends utils.Adapter {
     async ready() {
         const c = this.config;
         await this.setStateAsync('info.connection', false, true);
+        try {
+            const system = await this.getForeignObjectAsync('system.config');
+            this.lang = system?.common?.language === 'de' ? 'de' : 'en';
+        } catch {
+            this.lang = 'en';
+        }
         if (!c.host) {
-            this.log.warn('Keine NVR-Adresse konfiguriert. Bitte in den Instanzeinstellungen eintragen.');
+            this.log.warn('No NVR address configured. Please enter it in the instance settings.');
             return;
         }
         if (!validHost(c.host)) {
-            throw Error('NVR Hostname/IP ungültig (IPv4 oder DNS-Name)');
+            throw Error('Invalid NVR hostname/IP (IPv4 address or DNS name)');
         }
         this.port = bounded(c.port, 1, 65535, 10000);
         this.webPort = bounded(c.webPort, 1024, 65535, 8095);
@@ -183,18 +215,18 @@ class EseecloudLocal extends utils.Adapter {
         this.idleSeconds = bounded(c.idleSeconds, 5, 120, 15);
         this.publicHost = c.publicHost || guessHost(c.host);
         if (!validHost(this.publicHost)) {
-            throw Error('ioBroker-IP/Hostname für URLs ungültig');
+            throw Error('Invalid ioBroker IP/hostname for URLs');
         }
         if (!['0.0.0.0', '127.0.0.1'].includes(c.bind) && !net.isIPv4(c.bind)) {
-            throw Error('Bind-Adresse muss IPv4 sein');
+            throw Error('Bind address must be an IPv4 address');
         }
         this.key = await this.getKey();
         if (!/^[A-Za-z0-9_-]{16,128}$/.test(this.key)) {
-            throw Error('Gespeicherter Zugriffsschlüssel ungültig');
+            throw Error('Stored access key is invalid');
         }
         this.controlKey = await this.getKey(true);
         if (!/^[A-Za-z0-9_-]{16,128}$/.test(this.controlKey) || this.controlKey === this.key) {
-            throw Error('Ungültiger PTZ Zugriffsschlüssel');
+            throw Error('Invalid PTZ access key');
         }
         this.ptz = new PtzController((channel, command, speed) =>
             sendPtz(
@@ -206,20 +238,25 @@ class EseecloudLocal extends utils.Adapter {
         );
         this.ffmpeg = require('ffmpeg-static');
         if (!this.ffmpeg) {
-            throw Error('ffmpeg-static unterstützt diese Plattform nicht');
+            throw Error('ffmpeg-static does not support this platform');
         }
         await run(this.ffmpeg, ['-version'], { timeout: 10000 });
         const table = Array.isArray(c.cameras) ? c.cameras : [];
-        await this.ensureObject('camera', { type: 'channel', common: { name: 'Kameras' }, native: {} });
+        await this.ensureObject(
+            'camera',
+            { type: 'channel', common: { name: { en: 'Cameras', de: 'Kameras' } }, native: {} },
+            ['Kameras'],
+        );
         for (let i = 1; i <= 10; i++) {
-            const row = table.find((x) => Number(x.channel) === i) || {};
+            const row = table.find(x => Number(x.channel) === i) || {};
+            const configQuality = row.quality === 'hd' ? 'hd' : 'sd';
             const cam = {
                 id: i,
                 activationMode: activationMode(row),
                 enabled: activationMode(row) === 'on',
                 manualName: String(row.name || ''),
                 name: resolveName(i, row.name, ''),
-                quality: row.quality === 'hd' ? 'hd' : 'sd',
+                quality: configQuality,
                 data: {},
                 ptzMode: ptzPolicy(row),
                 ptzEvidence: 'unknown',
@@ -231,14 +268,14 @@ class EseecloudLocal extends utils.Adapter {
             await this.ensureObject(`camera.${i}`, {
                 type: 'channel',
                 common: { name: cam.name },
-                native: {},
+                native: { autoName: cam.name },
             });
-            await this.extendObjectAsync(`camera.${i}`, { common: { name: cam.name } });
+            await this.setChannelName(cam);
             for (const [field, [type, role, write]] of Object.entries(fields)) {
                 await this.ensureObject(`camera.${i}.${field}`, {
                     type: 'state',
                     common: {
-                        name: field,
+                        name: nameOf(cameraStateNames, field),
                         type,
                         role,
                         read: true,
@@ -248,6 +285,7 @@ class EseecloudLocal extends utils.Adapter {
                     native: {},
                 });
             }
+            await this.restoreQuality(cam, configQuality);
             await this.update(cam, {
                 nvrName: '',
                 ...this.streamFields(null),
@@ -289,23 +327,23 @@ class EseecloudLocal extends utils.Adapter {
         this.subscribeStates('camera.*.quality');
         this.subscribeStates('camera.*.ptz.*');
         // Explicit creation also covers upgrades of an existing instance.
-        for (const obj of require('./io-package.json').instanceObjects.filter((x) => x._id.startsWith('info.'))) {
+        for (const obj of require('./io-package.json').instanceObjects.filter(x => x._id.startsWith('info.'))) {
             const { _id, ...definition } = obj;
             await this.ensureObject(_id, definition);
         }
         this.subscribeStates('info.scan');
         await this.setStateAsync('info.scan', false, true);
         await this.setStateAsync('info.scanning', false, true);
-        await this.setStateAsync('info.scanProgress', 'Noch nicht geprüft', true);
+        await this.setStateAsync('info.scanProgress', 'Not checked yet', true);
         await this.setStateAsync('info.detectedCount', 0, true);
-        await this.setStateAsync('info.ptzDiscovery', 'Noch nicht abgefragt', true);
+        await this.setStateAsync('info.ptzDiscovery', 'Not queried yet', true);
         for (const [id, v] of Object.entries({
             inventoryAvailable: false,
             statusAvailable: false,
             configuredCount: 0,
             onlineCount: 0,
         })) {
-            await this.setStateAsync('info.' + id, v, true);
+            await this.setStateAsync(`info.${id}`, v, true);
         }
         this.server = http.createServer(
             makeHttp({
@@ -315,12 +353,9 @@ class EseecloudLocal extends utils.Adapter {
                 acquire: (cam, q) => this.acquire(cam, q),
                 ptz: (cam, cmd) => this.movePtz(cam, cmd),
                 preset: (cam, action, slot, name) => this.doPreset(cam, action, slot, name),
+                lang: () => this.lang,
             }),
         );
-        this.server.on('error', (e) => {
-            this.log.error(`HTTP-Server: ${e.message}`);
-            this.shutdown();
-        });
         this.server.requestTimeout = 30000;
         this.server.headersTimeout = 10000;
         this.server.maxConnections = 100;
@@ -331,21 +366,33 @@ class EseecloudLocal extends utils.Adapter {
                 resolve();
             });
         });
+        // Errors after a successful start: stop everything and let js-controller restart the instance.
+        this.server.on('error', e => {
+            this.log.error(`HTTP server: ${e.message}`);
+            this.shutdown()
+                .catch(() => {})
+                .finally(() => {
+                    if (typeof this.restart === 'function') {
+                        this.restart();
+                    }
+                });
+        });
+        await this.registerWebPort(c.bind);
         this.log.info(
-            `Lokaler Kamera-Webserver auf Port ${this.webPort}; ${[...this.cameras.values()].filter((x) => x.enabled).length} Kameras aktiv. URLs unter camera.*.playerUrl.`,
+            `Local camera web server on port ${this.webPort}; ${[...this.cameras.values()].filter(x => x.enabled).length} cameras active. URLs in camera.*.playerUrl.`,
         );
         this.probe();
-        this.probeTimer = setInterval(() => this.probe(), 30000);
+        this.probeTimer = this.setInterval(() => this.probe(), 30000);
         if (c.autoScan !== false) {
             this.launchScan();
         }
         if (c.useInventory !== false) {
-            this.inventoryTimer = setInterval(
+            this.inventoryTimer = this.setInterval(
                 () => {
                     if (!this.scanning && !this.stopping) {
-                        this.refreshInventory(false).catch((e) => {
+                        this.refreshInventory(false).catch(e => {
                             if (!this.stopping) {
-                                this.log.warn('HTTP-Status: ' + e.message);
+                                this.log.warn(`HTTP status: ${e.message}`);
                             }
                         });
                     }
@@ -358,9 +405,9 @@ class EseecloudLocal extends utils.Adapter {
         const base = `http://${this.publicHost}:${this.webPort}/k/${this.key}/camera/${cam.id}`;
         return cam.enabled
             ? {
-                  streamUrl: base + '/live.mjpeg',
-                  snapshotUrl: base + '/snapshot.jpg',
-                  playerUrl: base + '/player',
+                  streamUrl: `${base}/live.mjpeg`,
+                  snapshotUrl: `${base}/snapshot.jpg`,
+                  playerUrl: `${base}/player`,
                   ptzPlayerUrl: cam.ptzAllowed
                       ? `http://${this.publicHost}:${this.webPort}/k/${this.controlKey}/camera/${cam.id}/player`
                       : '',
@@ -368,6 +415,9 @@ class EseecloudLocal extends utils.Adapter {
             : { streamUrl: '', snapshotUrl: '', playerUrl: '', ptzPlayerUrl: '' };
     }
     async update(cam, values) {
+        if ('online' in values) {
+            values = { ...values, unreachable: !values.online };
+        }
         const writes = [];
         for (const [k, v] of Object.entries(values)) {
             if (cam.data[k] === v) {
@@ -382,20 +432,25 @@ class EseecloudLocal extends utils.Adapter {
         if (this.stopping) {
             return;
         }
-        const ss = [...this.sessions.values()].filter((s) => s.cam === cam);
+        const ss = [...this.sessions.values()].filter(s => s.cam === cam);
         const display =
-            ss.find((s) => s.quality === cam.quality && s.status.online) ||
-            ss.find((s) => s.status.online) ||
-            ss.find((s) => s.quality === cam.quality) ||
+            ss.find(s => s.quality === cam.quality && s.status.online) ||
+            ss.find(s => s.status.online) ||
+            ss.find(s => s.quality === cam.quality) ||
             ss[0];
         const st = display?.status || {};
+        if (ss.some(s => s.status.online)) {
+            this.setAuth(true);
+        } else if (ss.some(s => /^NVR login rejected/.test(s.status.lastError || ''))) {
+            this.setAuth(false);
+        }
         this.update(cam, {
-            active: ss.some((s) => s.status.active),
+            active: ss.some(s => s.status.active),
             online: onlineState(
                 cam,
-                ss.some((s) => s.status.online),
+                ss.some(s => s.status.online),
             ),
-            streamOnline: ss.some((s) => s.status.online),
+            streamOnline: ss.some(s => s.status.online),
             clients: ss.reduce((n, s) => n + (s.status.clients || 0), 0),
             ...(display
                 ? {
@@ -406,7 +461,7 @@ class EseecloudLocal extends utils.Adapter {
                       lastError: st.lastError || '',
                   }
                 : {}),
-        }).catch((e) => this.log.warn(e.message));
+        }).catch(e => this.log.warn(e.message));
     }
     acquire(cam, q) {
         if (this.stopping) {
@@ -417,7 +472,7 @@ class EseecloudLocal extends utils.Adapter {
             return this.sessions.get(id).video;
         }
         if (this.sessions.size + this.scanReserved >= this.max) {
-            const idle = [...this.sessions.values()].find((s) => !s.video.count());
+            const idle = [...this.sessions.values()].find(s => !s.video.count());
             if (idle) {
                 idle.video.stop();
             }
@@ -439,7 +494,7 @@ class EseecloudLocal extends utils.Adapter {
             ffmpeg: this.ffmpeg,
             outputFps: this.outputFps,
             idleSeconds: this.idleSeconds,
-            onState: (values) => {
+            onState: values => {
                 Object.assign(session.status, values);
                 this.aggregate(cam);
             },
@@ -447,7 +502,7 @@ class EseecloudLocal extends utils.Adapter {
                 this.sessions.delete(id);
                 this.aggregate(cam);
             },
-            log: (msg) => this.log.warn(`Kamera ${cam.id}: ${msg}`),
+            log: msg => this.log.warn(`Camera ${cam.id}: ${msg}`),
         });
         session.video = video;
         this.sessions.set(id, session);
@@ -531,6 +586,11 @@ class EseecloudLocal extends utils.Adapter {
     async initPtz(cam) {
         const base = `camera.${cam.id}.ptz`;
         await this.ensureObject(base, { type: 'channel', common: { name: 'PTZ' }, native: {} });
+        // Keep the speed chosen by the user across restarts
+        const speed = await this.getStateAsync(`${base}.speed`);
+        if (Number.isInteger(speed?.val) && speed.val >= 1 && speed.val <= 5) {
+            cam.ptzSpeed = speed.val;
+        }
         for (const [field, type, role, write, val, extra] of [
             ['allowed', 'boolean', 'indicator', false, cam.ptzAllowed, {}],
             [
@@ -539,9 +599,9 @@ class EseecloudLocal extends utils.Adapter {
                 'text',
                 true,
                 '',
-                { states: { '': '—', up: 'Oben', down: 'Unten', left: 'Links', right: 'Rechts', stop: 'Stopp' } },
+                { states: { '': '—', up: 'Up', down: 'Down', left: 'Left', right: 'Right', stop: 'Stop' } },
             ],
-            ['speed', 'number', 'level', true, 1, { min: 1, max: 5 }],
+            ['speed', 'number', 'level', true, cam.ptzSpeed, { min: 1, max: 5 }],
             ['lastError', 'string', 'text', false, '', {}],
             ['presetsAvailable', 'boolean', 'indicator', false, cam.ptzAllowed, {}],
             ['configurationKnown', 'boolean', 'indicator', false, false, {}],
@@ -555,7 +615,7 @@ class EseecloudLocal extends utils.Adapter {
         ]) {
             await this.ensureObject(`${base}.${field}`, {
                 type: 'state',
-                common: { name: field, type, role, read: true, write, ...extra },
+                common: { name: nameOf(ptzStateNames, field), type, role, read: true, write, ...extra },
                 native: {},
             });
             await this.setStateAsync(`${base}.${field}`, val, true);
@@ -564,18 +624,26 @@ class EseecloudLocal extends utils.Adapter {
     async initPresets(cam) {
         const root = `camera.${cam.id}.ptz.preset`;
         cam.localPresets = [];
-        await this.ensureObject(root, {
-            type: 'channel',
-            common: { name: 'Lokale Positionen' },
-            native: {},
-        });
+        await this.ensureObject(
+            root,
+            {
+                type: 'channel',
+                common: { name: { en: 'Local presets', de: 'Lokale Positionen' } },
+                native: {},
+            },
+            ['Lokale Positionen', 'Local presets'],
+        );
         for (let slot = 1; slot <= 6; slot++) {
             const base = `${root}.${slot}`;
-            await this.ensureObject(base, {
-                type: 'channel',
-                common: { name: `Position ${slot}` },
-                native: {},
-            });
+            await this.ensureObject(
+                base,
+                {
+                    type: 'channel',
+                    common: { name: { en: `Preset ${slot}`, de: `Position ${slot}` } },
+                    native: {},
+                },
+                [`Position ${slot}`, `Preset ${slot}`],
+            );
             for (const [field, type, role, write, def, read = true] of [
                 ['name', 'string', 'text', true, `Position ${slot}`],
                 ['status', 'string', 'text', false, 'unknown'],
@@ -585,7 +653,7 @@ class EseecloudLocal extends utils.Adapter {
             ]) {
                 await this.ensureObject(`${base}.${field}`, {
                     type: 'state',
-                    common: { name: field, type, role, read, write },
+                    common: { name: nameOf(presetStateNames, field), type, role, read, write },
                     native: {},
                 });
                 const old =
@@ -608,15 +676,15 @@ class EseecloudLocal extends utils.Adapter {
     }
     async doPreset(cam, action, slot, name) {
         if (this.stopping || !cam.enabled || !cam.ptzAllowed) {
-            throw Error('PTZ nicht freigegeben');
+            throw Error('PTZ not enabled');
         }
         const entry = Number.isInteger(slot) && cam.localPresets?.[slot - 1];
         if (!entry || !['rename', 'goto', 'save', 'delete'].includes(action)) {
-            throw Error('Ungültige Position');
+            throw Error('Invalid preset');
         }
         const base = `camera.${cam.id}.ptz.preset.${slot}`;
         if (this.presetBusy || this.ptz.running.has(cam.id)) {
-            throw Error('PTZ beschäftigt');
+            throw Error('PTZ busy');
         }
         this.presetBusy = true;
         cam.presetBusy = true;
@@ -659,10 +727,10 @@ class EseecloudLocal extends utils.Adapter {
     }
     async movePtz(cam, cmd) {
         if (this.stopping || !cam.enabled || !cam.ptzAllowed) {
-            throw Error('PTZ nicht freigegeben');
+            throw Error('PTZ not enabled');
         }
         if (cam.presetBusy && cmd !== 'stop') {
-            throw Error('Positionssteuerung beschäftigt');
+            throw Error('Preset control busy');
         }
         try {
             await this.ptz.move(cam.id, cmd, cam.ptzSpeed, 500);
@@ -680,9 +748,9 @@ class EseecloudLocal extends utils.Adapter {
         if (this.scanning || this.stopping) {
             return;
         }
-        this.runScan().catch((e) => {
+        this.runScan().catch(e => {
             if (!this.stopping) {
-                this.log.warn(`Kanalsuche: ${e.message}`);
+                this.log.warn(`Channel search: ${e.message}`);
             }
         });
     }
@@ -691,7 +759,7 @@ class EseecloudLocal extends utils.Adapter {
             this.scanning = true;
             try {
                 await this.setStateAsync('info.scanning', true, true);
-                await this.setStateAsync('info.scanProgress', 'Lese NVR-Kameraliste', true);
+                await this.setStateAsync('info.scanProgress', 'Reading NVR camera list', true);
                 if (await this.refreshInventory(true)) {
                     return;
                 }
@@ -729,14 +797,14 @@ class EseecloudLocal extends utils.Adapter {
                 details = normalizeStream(results[0].value);
             }
         } catch (e) {
-            this.log.warn('NVR Stream-Konfiguration: ' + e.message);
+            this.log.warn(`NVR stream configuration: ${e.message}`);
         }
         try {
             if (results[1].status === 'fulfilled') {
                 encoded = normalizeEncode(results[1].value);
             }
         } catch (e) {
-            this.log.warn('NVR Encoder-Konfiguration: ' + e.message);
+            this.log.warn(`NVR encoder configuration: ${e.message}`);
         }
         for (const cam of this.cameras.values()) {
             if (this.stopping) {
@@ -748,7 +816,7 @@ class EseecloudLocal extends utils.Adapter {
                 const next = resolveName(cam.id, cam.manualName ?? '', name);
                 if (next !== cam.name) {
                     cam.name = next;
-                    await this.extendObjectAsync?.(`camera.${cam.id}`, { common: { name: next } });
+                    await this.setChannelName(cam);
                 }
                 await this.update(cam, { nvrName: name, name: cam.name });
             }
@@ -766,7 +834,6 @@ class EseecloudLocal extends utils.Adapter {
                 presetSlots: JSON.stringify(p?.slots || []),
                 presets: JSON.stringify(p?.presets || []),
             };
-            cam.ptzConfig = p || null;
             for (const [k, v] of Object.entries(values)) {
                 cam.ptzData ??= {};
                 if (cam.ptzData[k] !== v) {
@@ -776,11 +843,35 @@ class EseecloudLocal extends utils.Adapter {
             }
         }
     }
+    /**
+     * Reads camera list, status and metadata from the NVR HTTP interface.
+     * A periodic refresh is skipped while another refresh runs; a channel search waits for it
+     * instead, so a running refresh is not mistaken for "HTTP list not available".
+     *
+     * @param {boolean} isScan called by the channel search
+     * @returns {Promise<boolean>} true if the camera list was read
+     */
     async refreshInventory(isScan) {
-        if (this.stopping || this.inventoryBusy) {
+        if (this.stopping) {
             return false;
         }
-        this.inventoryBusy = true;
+        if (this.inventoryRun) {
+            if (!isScan) {
+                return false;
+            }
+            await this.inventoryRun.catch(() => {});
+            if (this.stopping) {
+                return false;
+            }
+        }
+        this.inventoryRun = this.readInventory(isScan);
+        try {
+            return await this.inventoryRun;
+        } finally {
+            this.inventoryRun = null;
+        }
+    }
+    async readInventory(isScan) {
         const controller = new AbortController();
         this.inventoryController = controller;
         const config = {
@@ -791,12 +882,14 @@ class EseecloudLocal extends utils.Adapter {
         };
         try {
             let rows, stats, rawInventory, rawStatus;
+            const authErrors = [];
             try {
                 rawInventory = await readJson(config, 'inventory', { signal: controller.signal });
                 rows = normalizeInventory(rawInventory);
             } catch (e) {
+                authErrors.push(/^NVR HTTP 40[13]$/.test(e.message));
                 if (!this.stopping && isScan) {
-                    this.log.warn('HTTP-Kameraliste nicht verfügbar; verwende Streamsuche: ' + e.message);
+                    this.log.warn(`HTTP camera list not available, using stream search: ${e.message}`);
                 }
             }
             if (this.stopping) {
@@ -806,12 +899,18 @@ class EseecloudLocal extends utils.Adapter {
                 rawStatus = await readJson(config, 'status', { signal: controller.signal });
                 stats = normalizeStatus(rawStatus);
             } catch (e) {
+                authErrors.push(/^NVR HTTP 40[13]$/.test(e.message));
                 if (!this.stopping && isScan) {
-                    this.log.warn('HTTP-Kamerastatus nicht verfügbar: ' + e.message);
+                    this.log.warn(`HTTP camera status not available: ${e.message}`);
                 }
             }
             if (this.stopping) {
                 return false;
+            }
+            if (rawInventory !== undefined || rawStatus !== undefined) {
+                this.setAuth(true);
+            } else if (authErrors.length && authErrors.every(Boolean)) {
+                this.setAuth(false);
             }
             let count = 0,
                 onlineCount = 0;
@@ -868,7 +967,7 @@ class EseecloudLocal extends utils.Adapter {
                     ([id, r]) => id <= bounded(this.config.scanChannels, 1, 10, 10) && r.configured,
                 ).length;
                 await this.setStateAsync('info.detectedCount', detected, true);
-                const msg = `NVR: ${count} konfiguriert, ${stats ? onlineCount : '?'} online`;
+                const msg = `NVR: ${count} configured, ${stats ? onlineCount : '?'} online`;
                 await this.setStateAsync('info.scanProgress', msg, true);
                 if (isScan) {
                     this.log.info(msg);
@@ -889,7 +988,6 @@ class EseecloudLocal extends utils.Adapter {
             }
             return Boolean(rows);
         } finally {
-            this.inventoryBusy = false;
             this.inventoryController = null;
         }
     }
@@ -910,7 +1008,7 @@ class EseecloudLocal extends utils.Adapter {
                     await this.update(cam, {
                         detected: false,
                         scanStatus: 'unchecked',
-                        scanError: 'Nicht im Suchbereich',
+                        scanError: 'Not in search range',
                         detectedQuality: '',
                         lastScan: 0,
                     });
@@ -926,11 +1024,11 @@ class EseecloudLocal extends utils.Adapter {
             }
             for (let id = 1; id <= maxChannel && !this.stopping; id++) {
                 const cam = this.cameras.get(id);
-                await this.setStateAsync('info.scanProgress', `Prüfe Kamera ${id}/${maxChannel}`, true);
+                await this.setStateAsync('info.scanProgress', `Checking camera ${id}/${maxChannel}`, true);
                 // Give existing viewers priority. An active stream is already sufficient evidence.
                 let result;
                 while (!this.stopping) {
-                    const existing = [...this.sessions.values()].find((s) => s.cam === cam && s.status.online);
+                    const existing = [...this.sessions.values()].find(s => s.cam === cam && s.status.online);
                     if (existing) {
                         result = { kind: 'found', quality: existing.quality, meta: existing.status };
                         break;
@@ -939,14 +1037,14 @@ class EseecloudLocal extends utils.Adapter {
                         break;
                     }
                     // Release an idle decoder rather than interrupt a viewer.
-                    const idle = [...this.sessions.values()].find((s) => !s.video.count());
+                    const idle = [...this.sessions.values()].find(s => !s.video.count());
                     if (idle) {
                         idle.video.stop();
                         continue;
                     }
                     await this.setStateAsync(
                         'info.scanProgress',
-                        `Kamera ${id}/${maxChannel}: warte auf freien Streamplatz`,
+                        `Camera ${id}/${maxChannel}: waiting for a free stream slot`,
                         true,
                     );
                     await delay(500, undefined, { signal: controller.signal });
@@ -983,6 +1081,7 @@ class EseecloudLocal extends utils.Adapter {
                     break;
                 }
                 if (result.kind === 'found') {
+                    this.setAuth(true);
                     count++;
                     const auto = this.config.autoActivate !== false;
                     if (auto && !cam.enabled && cam.activationMode !== 'off') {
@@ -994,7 +1093,7 @@ class EseecloudLocal extends utils.Adapter {
                     await this.setStateAsync(`camera.${cam.id}.ptz.allowed`, cam.ptzAllowed, true);
                     await this.setStateAsync(`camera.${cam.id}.ptz.presetsAvailable`, cam.ptzAllowed, true);
                     const m = result.meta || {};
-                    const idle = ![...this.sessions.values()].some((s) => s.cam === cam);
+                    const idle = ![...this.sessions.values()].some(s => s.cam === cam);
                     await this.update(cam, {
                         detected: true,
                         scanStatus: 'found',
@@ -1011,7 +1110,7 @@ class EseecloudLocal extends utils.Adapter {
                     });
                     await this.setStateAsync('info.detectedCount', count, true);
                     this.log.info(
-                        `Kamera ${id} erkannt: ${result.quality.toUpperCase()}, ${m.codec || '?'} ${m.width || 0}x${m.height || 0}`,
+                        `Camera ${id} detected: ${result.quality.toUpperCase()}, ${m.codec || '?'} ${m.width || 0}x${m.height || 0}`,
                     );
                 } else {
                     await this.update(cam, {
@@ -1020,13 +1119,16 @@ class EseecloudLocal extends utils.Adapter {
                         scanError: result.error || '',
                         lastScan: Date.now(),
                     });
+                    if (result.kind === 'authError') {
+                        this.setAuth(false);
+                    }
                     if (result.kind === 'authError' || result.kind === 'unreachable') {
-                        summary = `Suche abgebrochen bei Kamera ${id}: ${result.error}`;
+                        summary = `Search aborted at camera ${id}: ${result.error}`;
                         aborted = true;
                         this.log.warn(summary);
                         break;
                     }
-                    this.log.info(`Kamera ${id}: kein Videostream bestätigt (${result.error || 'unbekannt'})`);
+                    this.log.info(`Camera ${id}: no video stream confirmed (${result.error || 'unknown'})`);
                 }
                 // Allow the NVR to release the closed WebSocket session.
                 await delay(350, undefined, { signal: controller.signal });
@@ -1035,17 +1137,17 @@ class EseecloudLocal extends utils.Adapter {
                 if (aborted) {
                     for (const cam of this.cameras.values()) {
                         if (cam.data.scanStatus === 'pending') {
-                            await this.update(cam, { scanStatus: 'unchecked', scanError: 'Suche vorzeitig beendet' });
+                            await this.update(cam, { scanStatus: 'unchecked', scanError: 'Search ended early' });
                         }
                     }
                 }
-                const msg = summary || `Suche beendet: ${count} von ${maxChannel} Kanälen bestätigt`;
+                const msg = summary || `Search finished: ${count} of ${maxChannel} channels confirmed`;
                 await this.setStateAsync('info.scanProgress', msg, true);
                 this.log.info(msg);
             }
         } catch (e) {
             if (!this.stopping) {
-                await this.setStateAsync('info.scanProgress', `Suche fehlgeschlagen: ${e.message}`, true);
+                await this.setStateAsync('info.scanProgress', `Search failed: ${e.message}`, true);
                 throw e;
             }
         } finally {
@@ -1057,6 +1159,91 @@ class EseecloudLocal extends utils.Adapter {
             }
         }
     }
+    /**
+     * Registers the port of the local web server in the used resources registry of js-controller.
+     *
+     * @param {string} [bind] bind address
+     */
+    async registerWebPort(bind) {
+        if (typeof this.registerUsedResource !== 'function') {
+            return;
+        }
+        try {
+            if (this.supportsFeature && !this.supportsFeature('CONTROLLER_USED_RESOURCES')) {
+                return;
+            }
+            await this.registerUsedResource('tcpPort', { port: this.webPort, ...(bind ? { bind } : {}) });
+            this.webPortRegistered = true;
+        } catch (e) {
+            this.log.debug(`Used resources registry not available: ${e.message}`);
+        }
+    }
+    /**
+     * Keeps the channel name in sync with the configured / NVR name, unless the user renamed the channel
+     * in the object tree. The name last set by the adapter is stored in native.autoName.
+     *
+     * @param {{id: number, name: string}} cam camera
+     */
+    async setChannelName(cam) {
+        if (typeof this.getObjectAsync !== 'function') {
+            return;
+        }
+        const id = `camera.${cam.id}`;
+        const obj = await this.getObjectAsync(id);
+        if (!obj) {
+            return;
+        }
+        const auto = obj.native?.autoName;
+        const current = obj.common?.name;
+        // Without autoName the name was always set by an older version of the adapter.
+        const renamedByUser = auto !== undefined && current !== auto;
+        if (!renamedByUser && (current !== cam.name || auto !== cam.name)) {
+            await this.extendObjectAsync(id, { common: { name: cam.name }, native: { autoName: cam.name } });
+        }
+    }
+    /**
+     * The quality state is writable. A value written by the user is kept across restarts, unless the
+     * default quality in the instance configuration was changed since the last start.
+     *
+     * @param {{id: number, quality: string}} cam camera
+     * @param {string} configQuality quality from the instance configuration
+     */
+    async restoreQuality(cam, configQuality) {
+        const id = `camera.${cam.id}.quality`;
+        const obj = await this.getObjectAsync(id);
+        const state = await this.getStateAsync(id);
+        if (obj?.native?.configQuality === configQuality && ['sd', 'hd'].includes(state?.val)) {
+            cam.quality = state.val;
+        }
+        if (obj && obj.native?.configQuality !== configQuality) {
+            await this.extendObjectAsync(id, { native: { configQuality } });
+        }
+    }
+    /**
+     * @param {boolean} ok whether the NVR accepted the credentials
+     */
+    setAuth(ok) {
+        if (this.authOk !== ok) {
+            this.authOk = ok;
+            if (!ok && !this.stopping) {
+                this.log.warn('The NVR rejected the login. Please check user and password.');
+            }
+        }
+        this.updateConnection();
+    }
+    /**
+     * info.connection is true when the NVR port is reachable and the NVR accepted the login.
+     */
+    updateConnection() {
+        if (this.stopping) {
+            return;
+        }
+        const connected = this.tcpOk && this.authOk === true;
+        if (connected !== this.connected) {
+            this.connected = connected;
+            this.setStateAsync('info.connection', connected, true).catch(e => this.log.debug(e.message));
+        }
+    }
     probe() {
         if (this.stopping) {
             return;
@@ -1064,15 +1251,14 @@ class EseecloudLocal extends utils.Adapter {
         const s = net.createConnection({ host: this.config.host, port: this.port });
         this.probeSocket = s;
         let done = false;
-        const finish = (ok) => {
+        const finish = ok => {
             if (done) {
                 return;
             }
             done = true;
             s.destroy();
-            if (!this.stopping) {
-                this.setState('info.connection', ok, true);
-            }
+            this.tcpOk = ok;
+            this.updateConnection();
         };
         s.setTimeout(3000);
         s.on('connect', () => finish(true));
@@ -1087,8 +1273,8 @@ class EseecloudLocal extends utils.Adapter {
         this.presetAbort.abort();
         this.scanController?.abort();
         this.inventoryController?.abort();
-        clearInterval(this.inventoryTimer);
-        clearInterval(this.probeTimer);
+        this.clearInterval(this.inventoryTimer);
+        this.clearInterval(this.probeTimer);
         this.probeSocket?.destroy();
         for (const s of [...this.sessions.values()]) {
             s.video.stop();
@@ -1096,11 +1282,19 @@ class EseecloudLocal extends utils.Adapter {
         this.server?.close();
         this.server?.closeAllConnections?.();
         this.setState('info.connection', false, true);
+        if (this.webPortRegistered) {
+            this.webPortRegistered = false;
+            try {
+                await this.freeUsedResource('tcpPort', { port: this.webPort });
+            } catch {
+                // registry not available or already cleared by js-controller
+            }
+        }
         await this.ptz?.close();
     }
 }
 if (require.main !== module) {
-    module.exports = (options) => new EseecloudLocal(options);
+    module.exports = options => new EseecloudLocal(options);
 } else {
     new EseecloudLocal();
 }

@@ -80,8 +80,8 @@ test('admin summary escapes arbitrary camera names and never includes URL creden
             ],
         ]),
     );
-    assert.match(html, /✓ Aktiv/);
-    assert.match(html, /Unbekannt/);
+    assert.match(html, /✓ Active/);
+    assert.match(html, /Unknown/);
     assert.match(html, /&lt;script&gt;/);
     assert.doesNotMatch(html, /<script>|private-secret/);
 });
@@ -136,7 +136,7 @@ test('adapter HTTP inventory refresh updates real states, PTZ URLs and actual ad
             ),
         );
     });
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
     try {
         a.config = { ...cfg, host: '127.0.0.1', nvrHttpPort: server.address().port };
         a.publicHost = '127.0.0.1';
@@ -163,9 +163,11 @@ test('adapter HTTP inventory refresh updates real states, PTZ URLs and actual ad
             assert.equal(a.states[`camera.${id}.ptz.allowed`], false);
             assert.equal(Boolean(a.states[`camera.${id}.ptzPlayerUrl`]), false);
             assert.equal(a.states[`camera.${id}.online`], [3, 4, 7, 8].includes(id));
+            assert.equal(a.states[`camera.${id}.unreachable`], ![3, 4, 7, 8].includes(id));
         }
         a.emit('message', { command: 'cameraSummary', callback: {}, from: 'admin.0' });
         assert.match(a.reply, /Kamera 4/);
+        assert.match(a.reply, /Channel/);
         assert.doesNotMatch(a.reply, /test-secret|\/k\/control/);
         a.aggregate(a.cameras.get(4));
         assert.equal(a.states['camera.4.online'], true);
@@ -179,7 +181,7 @@ test('adapter HTTP inventory refresh updates real states, PTZ URLs and actual ad
         await a.refreshInventory(false);
         assert.equal(a.states['camera.4.enabled'], false);
         assert.equal(a.states['camera.4.online'], false);
-        assert.ok(requests.every((x) => x === 'GET'));
+        assert.ok(requests.every(x => x === 'GET'));
     } finally {
         server.closeAllConnections();
         server.close();

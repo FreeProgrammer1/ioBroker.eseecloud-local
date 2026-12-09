@@ -59,7 +59,7 @@ test('preset transport uses tested channel/param1/param2 layout and distinct act
         const packet = ws.sent.at(-1);
         assert.equal(packet.readUInt32LE(44), 20);
         assert.deepEqual(
-            [0, 4, 8, 12].map((i) => packet.readUInt32LE(56 + i)),
+            [0, 4, 8, 12].map(i => packet.readUInt32LE(56 + i)),
             [2, cmd, 1, slot],
         );
         ws.emit(iot(19, api(21, 2)));
@@ -76,7 +76,7 @@ test('preset transport ignores unrelated sequence and rejects NVR failure', asyn
     ws.emit(iot(19, api(21, 1)));
     assert.equal(ws.closed, undefined);
     ws.emit(iot(19, api(21, 2, 0, -1)));
-    await assert.rejects(p, /nicht bestätigt/);
+    await assert.rejects(p, /did not confirm/);
     assert.equal(ws.closed, true);
 });
 test('preset abort and timeout do not retry writes', async () => {
@@ -85,17 +85,17 @@ test('preset abort and timeout do not retry writes', async () => {
     let ws = await handshake();
     let count = ws.sent.length;
     ac.abort();
-    await assert.rejects(p, /abgebrochen/);
+    await assert.rejects(p, /cancelled/);
     assert.equal(ws.sent.length, count);
     p = sendPreset(cfg, 3, 1, 'save', { WS, timeout: 20 });
     ws = await handshake();
     count = ws.sent.length;
-    await assert.rejects(p, /Zeitlimit/);
+    await assert.rejects(p, /timeout/);
     assert.equal(ws.sent.length, count);
 });
 test('preset names normalized and browser script parses', () => {
     assert.equal(normalizeName('  Pool  ', 1), 'Pool');
-    assert.equal(normalizeName('', 2), 'Position 2');
+    assert.equal(normalizeName('', 2), 'Preset 2');
     assert.equal(normalizeName('x'.repeat(100), 2).length, 80);
     const html = playerPage({ name: '<test>', quality: 'sd' }, true);
     assert.match(html, /id="presetList"/);
@@ -116,7 +116,7 @@ test('presets endpoint requires control permission, explicit destructive confirm
             preset: async (cam, ...args) => calls.push([cam.id, ...args]),
         }),
     );
-    await new Promise((r) => s.listen(0, '127.0.0.1', r));
+    await new Promise(r => s.listen(0, '127.0.0.1', r));
     const base = `http://127.0.0.1:${s.address().port}/k/`;
     const url = base + 'control/camera/3/presets';
     const post = (body, headers = {}) => ({
@@ -216,10 +216,10 @@ test('adapter restores local names and status, resets buttons, rejects unapprove
     assert.equal(cam.localPresets[0].name, 'Terrasse');
     assert.equal(a.states.get('camera.3.ptz.preset.1.name'), 'Terrasse');
     cam.ptzAllowed = false;
-    await assert.rejects(a.doPreset(cam, 'save', 1), /nicht freigegeben/);
+    await assert.rejects(a.doPreset(cam, 'save', 1), /PTZ not enabled/);
     await assert.rejects(
         a.onState('eseecloud-local.0.camera.3.ptz.preset.1.name', { val: 'falsch', ack: false }),
-        /nicht freigegeben/,
+        /PTZ not enabled/,
     );
     assert.equal(a.states.get('camera.3.ptz.preset.1.name'), 'Terrasse');
 });

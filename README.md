@@ -1,4 +1,4 @@
-![Logo](admin/eseecloud-local.svg)
+<img src="admin/eseecloud-local.svg" alt="Logo" width="80">
 
 # ioBroker.eseecloud-local
 
@@ -9,7 +9,7 @@
 
 [![NPM](https://nodei.co/npm/iobroker.eseecloud-local.png?downloads=true)](https://nodei.co/npm/iobroker.eseecloud-local/)
 
-**Deutsche Anleitung:** [docs/de/README.md](docs/de/README.md)
+**Deutsche Anleitung:** [doc/de/README.md](doc/de/README.md)
 
 ## EseeCloud Local adapter for ioBroker
 
@@ -24,6 +24,11 @@ URLs that can be used directly in Lovelace, VIS and VIS-2:
 
 Developed and tested with a W-NVR K8210-3WS (firmware 3.6.2.22M). Other EseeCloud/KP2P devices may work but are not verified.
 
+The NVRs and cameras are made by Guangdong Juan Intelligent Technology and sold under many brand names
+(for example Hiseeu). They are managed with the manufacturer app **EseeCloud** (formerly IP Pro):
+[EseeCloud in the App Store](https://apps.apple.com/app/id1032277907).
+If your device is set up with this app, the adapter can most likely talk to it.
+
 ### Features
 
 - Automatic channel detection via the NVR HTTP camera list (`/netsdk/Channel/IPCamInfo`), with a read-only KP2P stream probe as fallback
@@ -34,7 +39,7 @@ Developed and tested with a W-NVR K8210-3WS (firmware 3.6.2.22M). Other EseeClou
 
 ## Requirements
 
-- Node.js 22 or newer (built-in WebSocket client), js-controller >= 6.0.11, admin >= 7.6.17
+- Node.js 22 or newer (built-in WebSocket client), js-controller >= 6.0.11, admin >= 7.6.20
 - A platform supported by [`ffmpeg-static`](https://www.npmjs.com/package/ffmpeg-static). The FFmpeg binary is downloaded once during installation; npm install scripts must not be disabled. No system FFmpeg, VLC, go2rtc or RTSP server is required.
 
 ## Configuration
@@ -52,14 +57,15 @@ The admin page shows the current state of the running instance above the table.
 
 | State | Description |
 | --- | --- |
-| `info.connection` | KP2P TCP port of the NVR reachable (no login check) |
+| `info.connection` | KP2P port of the NVR reachable **and** login accepted by the NVR (checked via the HTTP camera list, the channel search or a running stream) |
 | `info.scan` | Button: start channel search again |
 | `info.scanning`, `info.scanProgress`, `info.detectedCount` | Progress and result of the channel search |
 | `info.inventoryAvailable`, `info.statusAvailable`, `info.configuredCount`, `info.onlineCount` | Result of the NVR HTTP queries |
 | `info.ptzDiscovery` | Read-only diagnostics of PTZ related NVR fields (no credentials) |
 | `camera.<N>.playerUrl` / `streamUrl` / `snapshotUrl` / `ptzPlayerUrl` | URLs for visualisations (contain a secret key) |
 | `camera.<N>.quality` | Default quality `sd` / `hd` (writable) |
-| `camera.<N>.online`, `streamOnline`, `active`, `clients` | NVR online state, running video stream, number of viewers |
+| `camera.<N>.online`, `unreachable` | Camera reachable according to the NVR (or a running stream); `unreachable` is the inverted value with role `indicator.maintenance.unreach` |
+| `camera.<N>.streamOnline`, `active`, `clients` | Running video stream, video processing, number of viewers |
 | `camera.<N>.nvrName`, `model`, `firmware`, `nvrStatus`, `wifiSignal` | Information from the NVR |
 | `camera.<N>.hd*` / `sd*` | Encoder configuration of the NVR |
 | `camera.<N>.ptz.command` | `up`, `down`, `left`, `right`, `stop` (writable) |
@@ -98,6 +104,27 @@ The built-in web server only speaks HTTP. HTTPS dashboards may block it as mixed
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.3 (2026-12-10)
+
+- (FreeProgrammer1) All log messages, errors and state values are in English; web player and admin camera table follow the system language (English/German)
+- (FreeProgrammer1) Readable, translated object names; channel names renamed by the user are kept
+- (FreeProgrammer1) New state `camera.<N>.unreachable` (role `indicator.maintenance.unreach`); reachability states no longer use `indicator.connected`
+- (FreeProgrammer1) `info.connection` also checks that the NVR accepted the login
+- (FreeProgrammer1) The port of the web server is registered in the used resources registry
+- (FreeProgrammer1) Quality and PTZ speed written by the user are kept after a restart
+- (FreeProgrammer1) Start failures end the instance instead of leaving it running without function; PTZ STOP keeps its timeout during shutdown
+- (FreeProgrammer1) A channel search no longer starts the stream scan while an HTTP refresh is running
+- (FreeProgrammer1) German documentation moved to doc/de, third-party notes in English
+
+### 0.2.2 (2026-12-08)
+
+- (FreeProgrammer1) All timers are created via the adapter, so js-controller cleans them up when the instance stops
+- (FreeProgrammer1) Repository checker findings fixed (license notices, dependencies, Dependabot configuration)
+- (FreeProgrammer1) Minimum admin version 7.6.20
+
+### 0.2.1 (2026-12-08)
+
+- (FreeProgrammer1) First public release on npm
 
 ### 0.2.0 (2026-12-04)
 
@@ -107,33 +134,7 @@ The built-in web server only speaks HTTP. HTTPS dashboards may block it as mixed
 - (FreeProgrammer1) Fixed a STOP error that could be hidden after a failed PTZ move
 - (FreeProgrammer1) Added GitHub Actions with package and integration tests
 
-### 0.1.6
-
-- Local KP2P presets with names, recall, save and experimental delete
-
-### 0.1.5
-
-- NVR camera titles, HD/SD encoder parameters and read-only preset configuration
-
-### 0.1.4
-
-- Actual camera status in admin, separate online/stream states, read-only PTZ diagnostics
-
-### 0.1.3
-
-- PTZ directional controls with automatic stop and separate control URL
-
-### 0.1.2
-
-- HTTP camera inventory and periodic NVR status, stream scan as fallback
-
-### 0.1.1
-
-- Channel discovery on startup, SD/HD fallback, manual rescan
-
-### 0.1.0
-
-- Initial test version
+Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
 ## License
 
@@ -141,7 +142,7 @@ MIT License
 
 Copyright (c) 2026 FreeProgrammer1 <freeprogrammer1@mail.de>
 
-The KP2P transport is derived from [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p) (MIT, Copyright (c) 2026 dooxlait).
+The KP2P transport is derived from the MIT licensed project [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p); its license notice is included in [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
 FFmpeg is installed through `ffmpeg-static` (GPL-3.0-or-later) and started as a separate process; see [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

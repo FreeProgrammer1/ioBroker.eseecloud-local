@@ -4,12 +4,12 @@ const { test } = require('node:test'),
     http = require('node:http');
 const { sendPtz, PtzController } = require('../lib/ptz');
 const { makeHttp, playerPage } = require('../lib/http');
-const start = async (handler) => {
+const start = async handler => {
     const s = http.createServer(handler);
-    await new Promise((r) => s.listen(0, '127.0.0.1', r));
+    await new Promise(r => s.listen(0, '127.0.0.1', r));
     return s;
 };
-const close = (s) => {
+const close = s => {
     s.closeAllConnections();
     s.close();
 };
@@ -27,7 +27,7 @@ test('PTZ POST matches verified NVR request; rejects error response', async () =
         const cfg = { host: '127.0.0.1', httpPort: s.address().port, user: 'admin', password: 'test' };
         await sendPtz(cfg, 3, 'left');
         await sendPtz(cfg, 3, 'stop');
-        await assert.rejects(sendPtz(cfg, 3, 'right'), /nicht bestätigt/);
+        await assert.rejects(sendPtz(cfg, 3, 'right'), /did not confirm/);
         assert.deepEqual(received[0], {
             path: '/netsdk/Channel/PTZ',
             method: 'POST',
@@ -45,7 +45,7 @@ test('PTZ pulse stops and prevents overlapping moves', async () => {
     const calls = [];
     const p = new PtzController(async (...x) => calls.push(x));
     const move = p.move(3, 'left', 1, 100);
-    await assert.rejects(p.move(3, 'right', 1, 100), /beschäftigt/);
+    await assert.rejects(p.move(3, 'right', 1, 100), /busy/);
     await move;
     assert.deepEqual(calls, [
         [3, 'left', 1],
@@ -73,7 +73,7 @@ test('PTZ stop interrupts pulse; shutdown stops active motion', async () => {
     await p.close();
     await b;
     assert.deepEqual(calls, ['up', 'stop', 'down', 'stop']);
-    await assert.rejects(p.move(3, 'left'), /beendet/);
+    await assert.rejects(p.move(3, 'left'), /shutting down/);
 });
 test('PTZ player and POST require separate key and channel permission', async () => {
     const cameras = new Map([

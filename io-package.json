@@ -1,46 +1,46 @@
 {
     "common": {
         "name": "eseecloud-local",
-        "version": "0.2.0",
+        "version": "0.2.3",
         "news": {
-            "0.2.0": {
-                "en": "Prepared for the ioBroker repository: readable code, translations, corrected object roles, clean start without configuration, automated tests",
-                "de": "Vorbereitung für das ioBroker-Repository: lesbarer Code, Übersetzungen, korrigierte Objektrollen, sauberer Start ohne Konfiguration, automatische Tests",
-                "ru": "Подготовка к репозиторию ioBroker: читаемый код, переводы, исправленные роли объектов, корректный запуск без настройки, автоматические тесты",
-                "pt": "Preparado para o repositório ioBroker: código legível, traduções, funções de objetos corrigidas, arranque limpo sem configuração, testes automáticos",
-                "nl": "Voorbereid voor de ioBroker-repository: leesbare code, vertalingen, gecorrigeerde objectrollen, schone start zonder configuratie, automatische tests",
-                "fr": "Préparé pour le dépôt ioBroker : code lisible, traductions, rôles d'objets corrigés, démarrage propre sans configuration, tests automatiques",
-                "it": "Preparato per il repository ioBroker: codice leggibile, traduzioni, ruoli degli oggetti corretti, avvio pulito senza configurazione, test automatici",
-                "es": "Preparado para el repositorio de ioBroker: código legible, traducciones, roles de objetos corregidos, inicio limpio sin configuración, pruebas automáticas",
-                "pl": "Przygotowanie do repozytorium ioBroker: czytelny kod, tłumaczenia, poprawione role obiektów, czysty start bez konfiguracji, testy automatyczne",
-                "uk": "Підготовка до репозиторію ioBroker: читабельний код, переклади, виправлені ролі об'єктів, коректний запуск без налаштування, автоматичні тести",
-                "zh-cn": "为 ioBroker 仓库做准备：可读代码、翻译、修正对象角色、无配置时正常启动、自动化测试"
+            "0.2.3": {
+                "en": "Review findings fixed: English texts, translated web player and admin table, used resources registration, info.connection checks the login, names and settings kept on restart",
+                "de": "Review-Hinweise umgesetzt: englische Texte, übersetzter Web-Player und Admin-Tabelle, Registrierung belegter Ressourcen, info.connection prüft die Anmeldung, Namen und Einstellungen bleiben beim Neustart erhalten",
+                "ru": "Исправлены замечания ревью: английские тексты, переведённые веб-плеер и таблица в админке, регистрация используемых ресурсов, info.connection проверяет вход, имена и настройки сохраняются при перезапуске",
+                "pt": "Correções da revisão: textos em inglês, leitor web e tabela de administração traduzidos, registo de recursos utilizados, info.connection verifica o login, nomes e definições mantidos ao reiniciar",
+                "nl": "Reviewpunten opgelost: Engelse teksten, vertaalde webspeler en admintabel, registratie van gebruikte resources, info.connection controleert de aanmelding, namen en instellingen blijven behouden bij herstart",
+                "fr": "Remarques de la revue corrigées : textes en anglais, lecteur web et tableau admin traduits, enregistrement des ressources utilisées, info.connection vérifie la connexion, noms et réglages conservés au redémarrage",
+                "it": "Correzioni dalla revisione: testi in inglese, lettore web e tabella admin tradotti, registrazione delle risorse usate, info.connection verifica l'accesso, nomi e impostazioni mantenuti al riavvio",
+                "es": "Correcciones de la revisión: textos en inglés, reproductor web y tabla de administración traducidos, registro de recursos usados, info.connection comprueba el inicio de sesión, nombres y ajustes conservados al reiniciar",
+                "pl": "Poprawki z przeglądu: teksty po angielsku, przetłumaczony odtwarzacz WWW i tabela w adminie, rejestracja używanych zasobów, info.connection sprawdza logowanie, nazwy i ustawienia zachowane po restarcie",
+                "uk": "Виправлено зауваження рев'ю: англійські тексти, перекладені веб-плеєр і таблиця в адмінці, реєстрація використаних ресурсів, info.connection перевіряє вхід, імена та налаштування зберігаються під час перезапуску",
+                "zh-cn": "修复审核问题：英文文本、已翻译的网页播放器和管理表格、注册已占用资源、info.connection 检查登录、重启后保留名称和设置"
             },
-            "0.1.6": {
-                "en": "Local KP2P presets with names, recall, save and experimental delete",
-                "de": "Lokale Positionsverwaltung über KP2P mit Namen, Anfahren, Speichern und experimentellem Löschen",
-                "ru": "Локальные пресеты через KP2P: имена, вызов, сохранение и экспериментальное удаление",
-                "pt": "Predefinições locais via KP2P com nomes, chamada, gravação e eliminação experimental",
-                "nl": "Lokale KP2P-presets met namen, oproepen, opslaan en experimenteel verwijderen",
-                "fr": "Préréglages locaux via KP2P avec noms, rappel, enregistrement et suppression expérimentale",
-                "it": "Preset locali via KP2P con nomi, richiamo, salvataggio ed eliminazione sperimentale",
-                "es": "Presets locales mediante KP2P con nombres, recuperación, guardado y borrado experimental",
-                "pl": "Lokalne presety przez KP2P z nazwami, przywoływaniem, zapisem i eksperymentalnym usuwaniem",
-                "uk": "Локальні пресети через KP2P: імена, виклик, збереження та експериментальне видалення",
-                "zh-cn": "通过 KP2P 的本地预置位：命名、调用、保存及实验性删除"
+            "0.2.2": {
+                "en": "Timers are managed by the adapter (cleaned up on stop); repository checker findings fixed",
+                "de": "Timer werden über den Adapter verwaltet (beim Stoppen aufgeräumt); Hinweise des Repository-Checkers behoben",
+                "ru": "Таймеры управляются адаптером (очищаются при остановке); исправлены замечания проверки репозитория",
+                "pt": "Os temporizadores são geridos pelo adaptador (limpos ao parar); corrigidas as indicações do verificador do repositório",
+                "nl": "Timers worden door de adapter beheerd (opgeruimd bij stoppen); meldingen van de repository-checker opgelost",
+                "fr": "Les minuteries sont gérées par l'adaptateur (nettoyées à l'arrêt) ; remarques du vérificateur de dépôt corrigées",
+                "it": "I timer sono gestiti dall'adattatore (rimossi all'arresto); corrette le segnalazioni del controllo del repository",
+                "es": "Los temporizadores los gestiona el adaptador (se limpian al detenerse); corregidos los avisos del comprobador del repositorio",
+                "pl": "Timery są zarządzane przez adapter (czyszczone przy zatrzymaniu); poprawiono uwagi narzędzia sprawdzającego repozytorium",
+                "uk": "Таймери керуються адаптером (очищаються під час зупинки); виправлено зауваження перевірки репозиторію",
+                "zh-cn": "定时器由适配器管理（停止时自动清理）；修复仓库检查器提示的问题"
             },
-            "0.1.5": {
-                "en": "NVR camera titles, HD/SD encoder parameters and read-only preset configuration",
-                "de": "NVR-Kameranamen, HD/SD-Encoderparameter und lesende PTZ-Positionskonfiguration",
-                "ru": "Названия камер из NVR, параметры кодера HD/SD и чтение конфигурации пресетов",
-                "pt": "Títulos das câmaras do NVR, parâmetros do codificador HD/SD e configuração de predefinições só de leitura",
-                "nl": "NVR-cameratitels, HD/SD-encoderparameters en alleen-lezen presetconfiguratie",
-                "fr": "Titres des caméras du NVR, paramètres d'encodeur HD/SD et configuration des préréglages en lecture seule",
-                "it": "Titoli telecamere NVR, parametri encoder HD/SD e configurazione preset in sola lettura",
-                "es": "Títulos de cámaras del NVR, parámetros del codificador HD/SD y configuración de presets de solo lectura",
-                "pl": "Nazwy kamer z NVR, parametry kodera HD/SD i konfiguracja presetów tylko do odczytu",
-                "uk": "Назви камер з NVR, параметри кодера HD/SD і конфігурація пресетів лише для читання",
-                "zh-cn": "NVR 摄像头标题、HD/SD 编码参数及只读预置位配置"
+            "0.2.1": {
+                "en": "Preparation for public npm release.",
+                "de": "Vorbereitung der öffentlichen npm-Veröffentlichung.",
+                "ru": "Подготовка к публичной публикации npm.",
+                "pt": "Preparação para publicação pública no npm.",
+                "nl": "Voorbereiding voor openbare npm-publicatie.",
+                "fr": "Préparation de la publication publique sur npm.",
+                "it": "Preparazione per la pubblicazione pubblica su npm.",
+                "es": "Preparación para la publicación pública en npm.",
+                "pl": "Przygotowanie do publicznej publikacji w npm.",
+                "uk": "Підготовка до публічної публікації npm.",
+                "zh-cn": "准备在 npm 上公开发布。"
             }
         },
         "titleLang": {
@@ -108,9 +108,15 @@
         ],
         "globalDependencies": [
             {
-                "admin": ">=7.6.17"
+                "admin": ">=7.6.20"
             }
-        ]
+        ],
+        "docs": {
+            "en": "README.md",
+            "de": "doc/de/README.md"
+        },
+        "declareUsedResources": true,
+        "stopTimeout": 7000
     },
     "native": {
         "host": "",
@@ -127,70 +133,70 @@
         "cameras": [
             {
                 "channel": 1,
-                "name": "Kamera 1",
+                "name": "Camera 1",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 2,
-                "name": "Kamera 2",
+                "name": "Camera 2",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 3,
-                "name": "Kamera 3",
+                "name": "Camera 3",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 4,
-                "name": "Kamera 4",
+                "name": "Camera 4",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 5,
-                "name": "Kamera 5",
+                "name": "Camera 5",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 6,
-                "name": "Kamera 6",
+                "name": "Camera 6",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 7,
-                "name": "Kamera 7",
+                "name": "Camera 7",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 8,
-                "name": "Kamera 8",
+                "name": "Camera 8",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 9,
-                "name": "Kamera 9",
+                "name": "Camera 9",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
             },
             {
                 "channel": 10,
-                "name": "Kamera 10",
+                "name": "Camera 10",
                 "quality": "sd",
                 "activationMode": "auto",
                 "ptzPolicy": "auto"
@@ -230,8 +236,8 @@
             "type": "state",
             "common": {
                 "name": {
-                    "en": "NVR TCP reachable",
-                    "de": "NVR TCP erreichbar"
+                    "en": "NVR reachable and login accepted",
+                    "de": "NVR erreichbar und Anmeldung akzeptiert"
                 },
                 "type": "boolean",
                 "role": "indicator.connected",
