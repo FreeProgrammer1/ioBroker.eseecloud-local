@@ -1,0 +1,47 @@
+# Merges Dependabot pull requests automatically, but only
+# - after "Test and Release" has run successfully for the pull request,
+# - for minor and patch updates (major updates are always reviewed by hand).
+# Dependabot proposes new versions only after a cooldown of 7 days (see dependabot.yml).
+# The code of the pull request is never checked out or executed here.
+name: Auto-merge Dependabot PRs
+
+on:
+    workflow_run:
+        workflows: ['Test and Release']
+        types: [completed]
+
+permissions:
+    contents: write
+    pull-requests: write
+
+jobs:
+    automerge:
+        if: >
+            github.event.workflow_run.event == 'pull_request' &&
+            github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.actor.login == 'dependabot[bot]'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Merge minor and patch updates
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPO: ${{ github.repository }}
+                  BRANCH: ${{ github.event.workflow_run.head_branch }}
+                  SHA: ${{ github.event.workflow_run.head_sha }}
+              run: |
+                  pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number,headRefOid,author \
+                      --jq ".[] | select(.author.login == \"app/dependabot\" and .headRefOid == \"$SHA\") | .number" | head -n 1)
+                  if [ -z "$pr" ]; then
+                      echo "No open Dependabot pull request for this run (or it was updated in the meantime)."
+                      exit 0
+                  fi
+                  title=$(gh pr view "$pr" -R "$REPO" --json title --jq .title)
+                  echo "PR #$pr: $title"
+                  # Dependabot titles look like "Bump x from 1.2.3 to 1.3.0" or "Update x requirement from ^1.2.3 to ^1.3.0"
+                  from=$(echo "$title" | sed -nE 's/.* from [^0-9]*([0-9]+)\..* to .*/\1/p')
+                  to=$(echo "$title" | sed -nE 's/.* to [^0-9]*([0-9]+)\..*/\1/p')
+                  if [ -z "$from" ] || [ -z "$to" ] || [ "$from" != "$to" ]; then
+                      echo "Not a minor or patch update of a single dependency - leaving it for manual review."
+                      exit 0
+                  fi
+                  gh pr merge "$pr" -R "$REPO" --squash --match-head-commit "$SHA"
