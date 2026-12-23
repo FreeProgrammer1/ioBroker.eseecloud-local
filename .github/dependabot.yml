@@ -2,9 +2,10 @@ version: 2
 updates:
     - package-ecosystem: npm
       directory: '/'
+      # Random fixed time instead of the start of the month, to spread the load on the ioBroker infrastructure
       schedule:
-          interval: monthly
-          time: '04:00'
+          interval: cron
+          cronjob: '37 3 11 * *'
           timezone: Europe/Berlin
       # Wait 7 days after a release before proposing it (supply chain protection)
       cooldown:
@@ -22,8 +23,8 @@ updates:
     - package-ecosystem: github-actions
       directory: '/'
       schedule:
-          interval: monthly
-          time: '04:00'
+          interval: cron
+          cronjob: '52 3 11 * *'
           timezone: Europe/Berlin
       cooldown:
           default-days: 7
