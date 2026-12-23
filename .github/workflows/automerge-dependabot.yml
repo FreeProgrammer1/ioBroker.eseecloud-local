@@ -1,8 +1,8 @@
 # Merges Dependabot pull requests automatically, but only
 # - after "Test and Release" has run successfully for the pull request,
-# - for minor and patch updates (major updates are always reviewed by hand).
+# - for the update types allowed in .github/auto-merge.yml (never major updates).
 # Dependabot proposes new versions only after a cooldown of 7 days (see dependabot.yml).
-# The code of the pull request is never checked out or executed here.
+# Only the default branch is checked out here; the code of the pull request is never executed.
 name: Auto-merge Dependabot PRs
 
 on:
@@ -22,13 +22,25 @@ jobs:
             github.event.workflow_run.actor.login == 'dependabot[bot]'
         runs-on: ubuntu-latest
         steps:
-            - name: Merge minor and patch updates
+            - name: Read auto-merge rules from the default branch
+              uses: actions/checkout@v4
+              with:
+                  sparse-checkout: .github/auto-merge.yml
+                  sparse-checkout-cone-mode: false
+
+            - name: Merge allowed updates
               env:
                   GH_TOKEN: ${{ github.token }}
                   REPO: ${{ github.repository }}
                   BRANCH: ${{ github.event.workflow_run.head_branch }}
                   SHA: ${{ github.event.workflow_run.head_sha }}
               run: |
+                  allowed=$(yq '.[].match.update_type' .github/auto-merge.yml 2>/dev/null | tr -d "'\"" | sort -u)
+                  if echo "$allowed" | grep -qx 'semver:minor'; then level=minor
+                  elif echo "$allowed" | grep -qx 'semver:patch'; then level=patch
+                  else echo "No update type allowed in .github/auto-merge.yml"; exit 0; fi
+                  echo "Allowed: $level"
+
                   pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number,headRefOid,author \
                       --jq ".[] | select(.author.login == \"app/dependabot\" and .headRefOid == \"$SHA\") | .number" | head -n 1)
                   if [ -z "$pr" ]; then
@@ -37,11 +49,18 @@ jobs:
                   fi
                   title=$(gh pr view "$pr" -R "$REPO" --json title --jq .title)
                   echo "PR #$pr: $title"
-                  # Dependabot titles look like "Bump x from 1.2.3 to 1.3.0" or "Update x requirement from ^1.2.3 to ^1.3.0"
-                  from=$(echo "$title" | sed -nE 's/.* from [^0-9]*([0-9]+)\..* to .*/\1/p')
-                  to=$(echo "$title" | sed -nE 's/.* to [^0-9]*([0-9]+)\..*/\1/p')
-                  if [ -z "$from" ] || [ -z "$to" ] || [ "$from" != "$to" ]; then
-                      echo "Not a minor or patch update of a single dependency - leaving it for manual review."
+
+                  # Dependabot titles: "Bump x from 1.2.3 to 1.3.0" / "Update x requirement from ^1.2.3 to ^1.3.0"
+                  from=$(echo "$title" | sed -nE 's/.* from [^0-9]*([0-9]+(\.[0-9]+)*).* to .*/\1/p')
+                  to=$(echo "$title" | sed -nE 's/.* to [^0-9]*([0-9]+(\.[0-9]+)*).*/\1/p')
+                  fmaj=$(echo "$from" | cut -d. -f1); tmaj=$(echo "$to" | cut -d. -f1)
+                  fmin=$(echo "$from" | cut -d. -f2 -s); tmin=$(echo "$to" | cut -d. -f2 -s)
+                  if [ -z "$fmaj" ] || [ -z "$tmaj" ] || [ "$fmaj" != "$tmaj" ]; then
+                      echo "Major update or unknown title format - leaving it for manual review."
+                      exit 0
+                  fi
+                  if [ "$level" = patch ] && { [ -z "$fmin" ] || [ "$fmin" != "$tmin" ]; }; then
+                      echo "Minor update, but only patch updates are allowed - leaving it for manual review."
                       exit 0
                   fi
                   gh pr merge "$pr" -R "$REPO" --squash --match-head-commit "$SHA"
