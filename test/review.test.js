@@ -159,3 +159,37 @@ test('old German default camera name is still treated as default', () => {
     assert.equal(resolveName(3, 'Kamera 3', ''), 'Camera 3');
     assert.equal(resolveName(3, 'Garden', 'Pool'), 'Garden');
 });
+
+test('web player and admin table texts exist in all 11 ioBroker languages', () => {
+    const { PLAYER, SUMMARY } = require('../lib/ui-text');
+    const { LANGUAGES } = require('../lib/names');
+    for (const table of [PLAYER, SUMMARY]) {
+        for (const [key, list] of Object.entries(table)) {
+            assert.equal(list.length, LANGUAGES.length, key);
+            assert.ok(
+                list.every(v => typeof v === 'string' && v.length && !v.includes('${')),
+                key,
+            );
+        }
+    }
+    const cams = new Map([[1, { id: 1, name: 'A', enabled: true, ptzAllowed: true, data: {} }]]);
+    for (const lang of LANGUAGES) {
+        const html = playerPage({ name: 'Cam', quality: 'sd' }, true, lang);
+        assert.match(html, new RegExp(`<html lang="${lang}">`));
+        assert.doesNotMatch(html, /\$\{/, `placeholder left in ${lang}`);
+        const script = html.split('<script>')[1].split('</script>')[0];
+        assert.doesNotThrow(() => new Function(script), lang);
+        assert.ok(summary(cams, lang).includes(SUMMARY.hChannel[LANGUAGES.indexOf(lang)]));
+    }
+    assert.match(playerPage({ name: 'Cam', quality: 'sd' }, true, 'de'), /Namen und Speicherstatus lokal in ioBroker/);
+    assert.match(playerPage({ name: 'Cam', quality: 'sd' }, true, 'xx'), /<html lang="en">/);
+});
+
+test('adapter does not overwrite the js-controller property "connected"', () => {
+    const a = loadAdapter();
+    a.connected = 'db';
+    a.tcpOk = true;
+    a.setAuth(true);
+    assert.equal(a.connected, 'db');
+    assert.equal(a.nvrConnected, true);
+});
