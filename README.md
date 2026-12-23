@@ -104,6 +104,12 @@ The built-in web server only speaks HTTP. HTTPS dashboards may block it as mixed
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.5 (2026-12-23)
+
+- (FreeProgrammer1) Web player and admin camera table are translated into all 11 ioBroker languages
+- (FreeProgrammer1) Fixed the German preset note in the web player
+- (FreeProgrammer1) The adapter no longer overwrites the js-controller property `connected` (own property `nvrConnected`)
+
 ### 0.2.4 (2026-12-10)
 
 - (FreeProgrammer1) Object names translated into all 11 ioBroker languages

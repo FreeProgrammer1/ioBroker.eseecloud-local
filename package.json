@@ -1,6 +1,6 @@
 {
   "name": "iobroker.eseecloud-local",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Local KP2P camera streams from EseeCloud NVRs for ioBroker (MJPEG, snapshot, player, PTZ) without cloud",
   "author": {
     "name": "FreeProgrammer1",

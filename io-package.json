@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "eseecloud-local",
-        "version": "0.2.4",
+        "version": "0.2.5",
         "news": {
+            "0.2.5": {
+                "en": "Web player and admin camera table in all 11 languages; fixed German preset note; adapter no longer overwrites the js-controller property \"connected\"",
+                "de": "Web-Player und Kameratabelle im Admin in allen 11 Sprachen; deutscher Positionshinweis korrigiert; Adapter überschreibt die js-controller-Eigenschaft „connected“ nicht mehr",
+                "ru": "Веб-плеер и таблица камер в админке на всех 11 языках; исправлена немецкая подсказка о предустановках; адаптер больше не перезаписывает свойство js-controller «connected»",
+                "pt": "Leitor web e tabela de câmaras no admin nas 11 línguas; corrigida a nota alemã sobre predefinições; o adaptador já não substitui a propriedade \"connected\" do js-controller",
+                "nl": "Webspeler en cameratabel in admin in alle 11 talen; Duitse presetopmerking gecorrigeerd; adapter overschrijft de js-controller-eigenschap \"connected\" niet meer",
+                "fr": "Lecteur web et tableau des caméras dans l'admin dans les 11 langues ; note allemande sur les préréglages corrigée ; l'adaptateur n'écrase plus la propriété « connected » de js-controller",
+                "it": "Lettore web e tabella telecamere nell'admin in tutte le 11 lingue; corretta la nota tedesca sui preset; l'adattatore non sovrascrive più la proprietà \"connected\" di js-controller",
+                "es": "Reproductor web y tabla de cámaras del admin en los 11 idiomas; corregida la nota alemana sobre presets; el adaptador ya no sobrescribe la propiedad \"connected\" de js-controller",
+                "pl": "Odtwarzacz WWW i tabela kamer w adminie we wszystkich 11 językach; poprawiono niemiecką uwagę o presetach; adapter nie nadpisuje już właściwości „connected” js-controllera",
+                "uk": "Веб-плеєр і таблиця камер в адмінці всіма 11 мовами; виправлено німецьку підказку щодо пресетів; адаптер більше не перезаписує властивість js-controller «connected»",
+                "zh-cn": "网页播放器和管理界面摄像头表格支持全部 11 种语言；修正德语预置位提示；适配器不再覆盖 js-controller 的 \"connected\" 属性"
+            },
             "0.2.4": {
                 "en": "Object names translated into all 11 ioBroker languages",
                 "de": "Objektnamen in alle 11 ioBroker-Sprachen übersetzt",

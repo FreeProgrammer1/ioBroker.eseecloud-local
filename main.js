@@ -13,6 +13,7 @@ const { makeHttp } = require('./lib/http');
 const { PtzController, sendPtz } = require('./lib/ptz');
 const { sendPreset, normalizeName } = require('./lib/presets');
 const { useAdapter } = require('./lib/timers');
+const { supportedLanguage } = require('./lib/ui-text');
 // Exit code for a start failure that the user has to fix (js-controller does not restart the instance)
 const EXIT_START_FAILED = utils.EXIT_CODES?.ADAPTER_REQUESTED_TERMINATION ?? 11;
 const {
@@ -197,7 +198,7 @@ class EseecloudLocal extends utils.Adapter {
         await this.setStateAsync('info.connection', false, true);
         try {
             const system = await this.getForeignObjectAsync('system.config');
-            this.lang = system?.common?.language === 'de' ? 'de' : 'en';
+            this.lang = supportedLanguage(system?.common?.language);
         } catch {
             this.lang = 'en';
         }
@@ -1239,8 +1240,9 @@ class EseecloudLocal extends utils.Adapter {
             return;
         }
         const connected = this.tcpOk && this.authOk === true;
-        if (connected !== this.connected) {
-            this.connected = connected;
+        // Own property: "connected" belongs to the js-controller adapter class (database connection)
+        if (connected !== this.nvrConnected) {
+            this.nvrConnected = connected;
             this.setStateAsync('info.connection', connected, true).catch(e => this.log.debug(e.message));
         }
     }
