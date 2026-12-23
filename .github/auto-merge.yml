@@ -1,0 +1,9 @@
+# Rules for .github/workflows/automerge-dependabot.yml
+# Dependabot pull requests are merged automatically only after "Test and Release" succeeded.
+# update_type:
+#   'semver:patch' - only patch updates (1.2.3 -> 1.2.4)
+#   'semver:minor' - minor and patch updates (1.2.3 -> 1.3.0)
+# Major updates (1.x -> 2.x) are never merged automatically.
+- match:
+      dependency_type: all
+      update_type: 'semver:minor'
