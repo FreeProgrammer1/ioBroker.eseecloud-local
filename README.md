@@ -150,7 +150,7 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
 MIT License
 
-Copyright (c) 2026 FreeProgrammer1 <freeprogrammer1@mail.de>
+Copyright (c) 2026-2027 FreeProgrammer1 <freeprogrammer1@mail.de>
 
 The KP2P transport is derived from the MIT licensed project [dooxlait/hiseeu-kp2p](https://github.com/dooxlait/hiseeu-kp2p); its license notice is included in [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
 FFmpeg is installed through `ffmpeg-static` (GPL-3.0-or-later) and started as a separate process; see [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
